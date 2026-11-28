@@ -181,6 +181,38 @@ export const SECTOR_MAP: Record<string, string> = {
   'SHFA': 'Miscellaneous', 'ECOP': 'Miscellaneous',
 };
 
+// 3. Official sector for every listed stock, from pyPSX's reference list. Kept on this
+// device so sectors still show when the network is slow or offline.
+const OFFICIAL_KEY = 'psx_sector_list_v1';
+let OFFICIAL: Record<string, string> = {};
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(OFFICIAL_KEY) || 'null');
+  if (saved?.map && typeof saved.map === 'object') OFFICIAL = saved.map;
+} catch { /* storage blocked */ }
+
+const squash = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+const KNOWN_NAMES = new Map(Object.values(SECTOR_CODE_MAP).map(name => [squash(name), name]));
+/** "OIL & GAS EXPLORATION COMPANIES" -> the app's own spelling, or Title Case. */
+export function sectorDisplayName(raw: string): string {
+  const known = KNOWN_NAMES.get(squash(raw));
+  if (known) return known;
+  return raw.toLowerCase().replace(/(^|[\s/(-])([a-z])/g, (_: string, p: string, c: string) => p + c.toUpperCase());
+}
+
+/** Use the official sector list (symbol -> sector). Returns true when anything changed. */
+export function applySectorList(map: Record<string, string> | null | undefined): boolean {
+  if (!map || Object.keys(map).length < 100) return false;
+  const next: Record<string, string> = {};
+  for (const [symbol, sector] of Object.entries(map)) {
+    if (symbol && sector) next[symbol.toUpperCase()] = sectorDisplayName(String(sector));
+  }
+  const changed = JSON.stringify(next) !== JSON.stringify(OFFICIAL);
+  OFFICIAL = next;
+  try { globalThis.localStorage?.setItem(OFFICIAL_KEY, JSON.stringify({ at: Date.now(), map: next })); } catch { /* storage full */ }
+  return changed;
+}
+
 export const getSector = (ticker: string): string => {
-  return SECTOR_MAP[ticker.toUpperCase()] || 'Other / Misc';
+  const t = ticker.toUpperCase();
+  return OFFICIAL[t] || SECTOR_MAP[t] || 'Other / Misc';
 };

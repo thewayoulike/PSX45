@@ -181,5 +181,40 @@ class MarketActivity(unittest.TestCase):
         self.assertIsNone(validate_query({"mode": "activity", "symbol": "OGDC"}))
 
 
+class Benchmarks(unittest.TestCase):
+    def test_index_bars(self):
+        df = pd.DataFrame({"date": ["2001-01-03", "2001-01-02", "bad"], "open": [1500, 1490, 1], "high": [1510, 1495, 1], "low": [1480, 1470, 1], "close": [1505, 1492, None], "volume": [10, 20, 30]})
+        bars = pypsx_lib.index_bars_from(df)
+        self.assertEqual([b["date"] for b in bars], ["2001-01-02", "2001-01-03"])
+        self.assertEqual(bars[1], {"date": "2001-01-03", "open": 1500.0, "high": 1510.0, "low": 1480.0, "close": 1505.0, "volume": 10.0})
+        only_close = pypsx_lib.index_bars_from(pd.DataFrame({"date": ["2001-01-02"], "index_value": [1492]}))
+        self.assertEqual(only_close[0]["high"], 1492.0)
+
+    def test_index_history_tries_aliases(self):
+        mod = types.ModuleType("pypsx")
+        def hist(name, **kw):
+            if name == "KSE100":
+                raise ValueError("unknown index")
+            return pd.DataFrame({"date": ["2001-01-02"], "close": [1492]})
+        mod.get_index_history = hist
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
+            out = pypsx_lib.get_index_history_payload("KSE100")
+        self.assertEqual(out["bars"][0]["close"], 1492.0)
+        self.assertEqual(pypsx_lib.get_index_history_payload("XYZ"), {"error": "Invalid index"})
+        self.assertIsNone(validate_query({"mode": "indexhistory", "index": "KMI30"}))
+        self.assertIsNotNone(validate_query({"mode": "indexhistory", "index": "KSE30"}))
+
+    def test_sector_map_and_members(self):
+        mod = types.ModuleType("pypsx")
+        mod.list_sectors = lambda: ["CEMENT", "FERTILIZER"]
+        mod.get_sector_symbols = lambda n: {"CEMENT": ["luck", "DGKC"], "FERTILIZER": ["FFC"]}[n]
+        mod.get_index_symbols = lambda name, date=None: [] if date and date.endswith(("1", "3", "5", "7", "9")) else ["A", "B"]
+        self.assertEqual(pypsx_lib.sector_map(mod), {"LUCK": "CEMENT", "DGKC": "CEMENT", "FFC": "FERTILIZER"})
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None):
+            self.assertEqual(pypsx_lib.official_members(mod, "KSE-100"), ["A", "B"])
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value={"error": "x"}):
+            self.assertEqual(pypsx_lib.official_members(mod, "KSE-100"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

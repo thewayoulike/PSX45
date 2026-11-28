@@ -3,7 +3,7 @@ import { loadMarketData } from '../../services/marketOverview';
 import { aggregateIndexBars, indexPeriod, type IndexBar } from '../../services/indexChart';
 
 const INDICES = ['KSE100', 'KMI30'] as const;
-const PERIODS = [[1, '1M'], [3, '3M'], [6, '6M'], [12, '1Y'], [36, '3Y'], [60, '5Y'], [0, 'All']] as const;
+const PERIODS = [[1, '1M'], [3, '3M'], [6, '6M'], [12, '1Y'], [36, '3Y'], [60, '5Y'], [120, '10Y'], [0, 'All']] as const;
 const label = (symbol: string) => symbol === 'KSE100' ? 'KSE-100' : 'KMI-30';
 const number = (value: number) => value.toLocaleString('en-PK', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 const date = (time: number) => new Date(time).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', year: 'numeric' });
@@ -72,7 +72,7 @@ export function IndexCharts() {
           {hovered != null && <line x1={x(Math.min(hovered, bars.length - 1))} x2={x(Math.min(hovered, bars.length - 1))} y1={top} y2="340" stroke="var(--mk-muted)" strokeDasharray="4 4"/>}
           <text x={left} y="365">{date(bars[0].time)}</text><text x={right} y="365" textAnchor="end">{date(last.time)}</text>
         </svg>
-        <div className="mk-index-range-stats"><span>Candles <strong>{bars.length}</strong></span><span>Interval <strong>{interval === '1D' ? 'Daily' : interval === '1W' ? 'Weekly' : 'Monthly'}</strong></span><span>Source <strong>PSX historical report</strong></span></div>
+        <div className="mk-index-range-stats"><span>Candles <strong>{bars.length}</strong></span><span>Interval <strong>{interval === '1D' ? 'Daily' : interval === '1W' ? 'Weekly' : 'Monthly'}</strong></span><span>Source <strong>{history[0] && history[0].time < Date.parse('2021-01-01') ? 'PSX historical report + pyPSX archive' : 'PSX historical report'}</strong></span></div>
         <p className="mk-small">OHLC values are shown as reported by PSX. Weekly/monthly candles combine available daily sessions; the current period may be incomplete. Available history: {date(history[0].time)} – {date(history.at(-1)!.time)}. Range changes compare daily closes, including the last close at or before the start. Long ranges may show dense candles; choose Weekly or Monthly for a clearer view.</p>
       </> : <div className="mk-empty" role="status"><h3>{loading ? `Loading ${label(symbol)} candles…` : `${label(symbol)} candles are unavailable`}</h3><p>{loading ? 'Fetching official PSX open, high, low and close records.' : 'Please retry or check the official source.'}</p></div>}
     </div>

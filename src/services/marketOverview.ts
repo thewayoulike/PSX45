@@ -1,6 +1,6 @@
 import { adjustPoints } from '../utils/priceAdjustment';
-import { adjustmentEventsFor } from './pypsxArchive';
-import { parseIndexBars } from './indexChart';
+import { adjustmentEventsFor, fetchIndexArchive } from './pypsxArchive';
+import { parseIndexBars, prependArchiveBars } from './indexChart';
 import { SECTOR_CODE_MAP } from './sectors';
 import type { MutualFundRecord } from './mufapData';
 
@@ -154,7 +154,13 @@ export async function loadMarketData(kind: string, force = false): Promise<Marke
     } else if (kind.startsWith('index-ohlc:')) {
       const symbol = kind.slice(11);
       if (!['KSE100', 'KMI30'].includes(symbol)) throw new Error('Invalid index');
-      data = parseIndexBars(await request(`/api/proxy?ohlc=${encodeURIComponent(symbol)}`, 'json', 30000));
+      // PSX supplies about 5 years; the pyPSX archive adds the years before that.
+      const [psx, archive] = await Promise.all([
+        request(`/api/proxy?ohlc=${encodeURIComponent(symbol)}`, 'json', 30000).then(parseIndexBars).catch(() => []),
+        // Never hold the chart back for long: the archive only adds older years.
+        Promise.race([fetchIndexArchive(symbol), new Promise<null>(resolve => setTimeout(() => resolve(null), 12000))]),
+      ]);
+      data = prependArchiveBars(psx, archive);
       if (data.length < 2) throw new Error('Index candles are unavailable.');
     } else if (kind.startsWith('history:')) {
       const symbol = kind.slice(8);

@@ -42,9 +42,14 @@ export let KSE100: string[] = [
 export let KSE100_SET = new Set(KSE100);
 export let KMI30_SET = new Set(KMI30);
 
+const SAVED_KEY = 'psx_index_members_v1';
+
 /** Replace in-memory constituent lists when pyPSX returns a non-empty universe. */
-export function applyIndexConstituents(payload: { KSE100?: string[]; KMI30?: string[] } | null | undefined) {
+export function applyIndexConstituents(payload: { KSE100?: string[]; KMI30?: string[] } | null | undefined, save = true) {
   if (!payload) return;
+  if (save && ((payload.KSE100?.length ?? 0) >= 50 || (payload.KMI30?.length ?? 0) >= 20)) {
+    try { globalThis.localStorage?.setItem(SAVED_KEY, JSON.stringify({ at: Date.now(), KSE100: payload.KSE100, KMI30: payload.KMI30 })); } catch { /* storage full */ }
+  }
   if (Array.isArray(payload.KSE100) && payload.KSE100.length >= 50) {
     KSE100 = payload.KSE100.map((s) => String(s).toUpperCase().trim()).filter(Boolean);
     KSE100_SET = new Set(KSE100);
@@ -54,3 +59,9 @@ export function applyIndexConstituents(payload: { KSE100?: string[]; KMI30?: str
     KMI30_SET = new Set(KMI30);
   }
 }
+
+// Use the last official lists saved on this device until a fresh copy arrives.
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(SAVED_KEY) || 'null');
+  if (saved) applyIndexConstituents(saved, false);
+} catch { /* storage blocked */ }

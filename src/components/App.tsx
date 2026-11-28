@@ -70,7 +70,7 @@ const MarketsPage = lazy(() => import('./MarketsPage'));
 const InsiderTransactionsPage = lazy(() => import('./InsiderTransactionsPage'));
 import { PortfolioInsights } from './PortfolioInsights';
 import { Sidebar } from './Sidebar';
-import { getSector } from '../services/sectors';
+import { getSector, applySectorList } from '../services/sectors';
 import { fetchBatchPSXPrices, fetchAllPSXPrices, fetchLatestCloses, fetchPypsxQuotes, fetchPypsxIndexSymbols, fetchIndexQuote } from '../services/psxData';
 import { progressivePrices, marketPollDelay } from '../services/progressivePrices';
 import { stocksPathForTicker, tickerFromStocksPath, normalizeStockDeepLink } from '../utils/stocksPath';
@@ -598,6 +598,8 @@ const App: React.FC = () => {
       return () => { alive = false; };
   }, [lastPriceUpdate]);
 
+  // Bumped when the official sector list arrives, so sectors are worked out again.
+  const [sectorListTick, setSectorListTick] = useState(0);
   const sectorMap = useMemo(() => {
       const map: Record<string, string> = {};
       const allTickers = new Set(transactions.map(t => t.ticker));
@@ -605,7 +607,7 @@ const App: React.FC = () => {
           map[t] = sectorOverrides[t] || getSector(t);
       });
       return map;
-  }, [transactions, sectorOverrides]);
+  }, [transactions, sectorOverrides, sectorListTick]);
 
   const resetLocalSession = useCallback(() => {
       skipPersistRef.current = true;
@@ -1404,7 +1406,7 @@ const App: React.FC = () => {
           ...stockTransactions(transactions).filter(t => t.date === (marketSessionDate || todayPK()) || t.date === todayPK()).map(t => t.ticker)].filter(t => t && !isFundTicker(t)))];
       setIsSyncing(true); setPriceError(false); setFailedTickers(new Set());
       // Index membership is independent of showing a usable quote.
-      void fetchPypsxIndexSymbols().then(data => { if (loadedEmailRef.current === email) applyIndexConstituents(data); }).catch(() => {});
+      void fetchPypsxIndexSymbols().then(data => { if (loadedEmailRef.current !== email) return; applyIndexConstituents(data); if (applySectorList(data.sectors)) setSectorListTick(n => n + 1); }).catch(() => {});
       try {
           const prices = await progressivePrices({
               baseline: fetchAllPSXPrices,
@@ -1884,7 +1886,7 @@ const App: React.FC = () => {
       const { holdings: finalHoldings, realizedTrades: tempRealized } = computeHoldings({ portfolioTransactions, fundCatalog, sectorOverrides, portfolios, currentPortfolioId, manualPrices, priceTimestamps });
       setHoldings(finalHoldings);
       setRealizedTrades(tempRealized);
-  }, [portfolioTransactions, manualPrices, priceTimestamps, sectorOverrides, fundCatalog, portfolios, currentPortfolioId]);
+  }, [portfolioTransactions, manualPrices, priceTimestamps, sectorOverrides, fundCatalog, portfolios, currentPortfolioId, sectorListTick]);
 
   // Reset ALL fund "yesterday NAV" leftovers in one pass (no per-fund manual fix).
   // Daily P&L only appears after a real MUFAP validity-date rollover on live sync.
@@ -2130,7 +2132,7 @@ const App: React.FC = () => {
               );
           }
           case 'benchmark':
-              return <BenchmarkPanel data={displayedPerformance} portfolioTodayPct={livePerformanceDay.percent} quoteTime={lastPriceUpdate} sessionDate={livePerformanceDay.date} />;
+              return <BenchmarkPanel data={displayedPerformance} fullData={portfolioHistory.rows} holdings={holdings.filter(h => !isFundTicker(h.ticker) && h.quantity > 0).map(h => ({ ticker: h.ticker, value: h.quantity * h.currentPrice }))} portfolioTodayPct={livePerformanceDay.percent} quoteTime={lastPriceUpdate} sessionDate={livePerformanceDay.date} />;
           case 'performance':
               return (
                   <PerformanceChart

@@ -259,3 +259,10 @@ export async function fetchWorkbook(year = '', sheet = ''): Promise<Workbook | n
   writeStore(key, out);
   return out;
 }
+
+/** KSE-100 or KMI-30 daily history from the archive (back to the 2000s). Null when unavailable. */
+export async function fetchIndexArchive(index: 'KSE100' | 'KMI30' | string): Promise<{ bars: unknown[] } | null> {
+  if (index !== 'KSE100' && index !== 'KMI30') return null;
+  const json = await getJson(`/api/pypsx?mode=indexhistory&index=${index}`);
+  return Array.isArray(json?.bars) ? { bars: json!.bars as unknown[] } : null;
+}

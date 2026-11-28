@@ -11,7 +11,7 @@ INTERVALS = {"1m", "5m", "15m", "30m", "1h", "1d"}
 
 def validate_query(q):
     mode = q.get("mode", "")
-    if mode not in {"company", "dividends", "analysis", "intraday", "quote", "quotes", "indices", "actions", "calendar", "resolve", "adjustments", "extras", "filings", "depth", "blocks", "futures", "activity", "marketactivity", "workbook"}:
+    if mode not in {"company", "dividends", "analysis", "intraday", "quote", "quotes", "indices", "actions", "calendar", "resolve", "adjustments", "extras", "filings", "depth", "blocks", "futures", "activity", "marketactivity", "workbook", "indexhistory"}:
         return "Invalid market-data mode"
     if mode in ("actions", "resolve"):
         symbols = q.get("symbols", "").split(",")
@@ -22,6 +22,8 @@ def validate_query(q):
         return None
     if mode in ("adjustments", "blocks", "marketactivity"):
         return None
+    if mode == "indexhistory":
+        return None if q.get("index", "") in {"KSE100", "KMI30"} else "Invalid index"
     if mode == "workbook":
         if not re.fullmatch(r"(20\d\d)?", q.get("year", "")):
             return "Invalid year"

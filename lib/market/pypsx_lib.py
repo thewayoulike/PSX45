@@ -782,8 +782,11 @@ def get_index_symbols_payload(name: str = "") -> dict[str, Any]:
                 "source": "pypsx:index",
             }
 
-        kmi = _list("KMI-30")
-        kse = _list("KSE-100")
+        # Today's published members when the archive answers; the packaged list otherwise.
+        _load_dotenv_quiet()
+        kmi_live, kse_live = official_members(pypsx, "KMI-30"), official_members(pypsx, "KSE-100")
+        kmi = kmi_live if len(kmi_live) >= 20 else _list("KMI-30")
+        kse = kse_live if len(kse_live) >= 50 else _list("KSE-100")
         indices = []
         try:
             indices = list(pypsx.list_indices() or [])
@@ -793,6 +796,8 @@ def get_index_symbols_payload(name: str = "") -> dict[str, Any]:
             "KMI30": kmi,
             "KSE100": kse,
             "indices": indices,
+            "sectors": sector_map(pypsx),
+            "membersSource": "archive" if kse_live or kmi_live else "packaged",
             "source": "pypsx:index",
         }
     except Exception as exc:
@@ -1863,3 +1868,93 @@ def get_workbook_payload(year: str = "", sheet: str = "") -> dict[str, Any]:
     return {"year": year, "sheet": pick, "sheets": sheets, "header": [], "rows": rows,
             "truncated": truncated, "source": "pypsx"}
 
+
+# ---------------------------------------------------------------- benchmarks and universe
+# Index history from the archive (back to the 2000s) for long index charts, and the
+# packaged sector list so every stock gets its official sector.
+
+
+def sector_map(pypsx) -> dict[str, str]:
+    """Symbol -> sector name from the reference data that ships with pypsx (no API units)."""
+    out: dict[str, str] = {}
+    try:
+        names = list(pypsx.list_sectors() or [])
+    except Exception:
+        return out
+    for name in names:
+        try:
+            for symbol in pypsx.get_sector_symbols(name) or []:
+                out.setdefault(str(symbol).strip().upper(), str(name).strip())
+        except Exception:
+            continue
+    return out
+
+
+def official_members(pypsx, name: str) -> list[str]:
+    """Today's published members from the archive; empty when the archive or keys are unavailable."""
+    import datetime as _dt
+
+    if _require_pypsx_keys():
+        return []
+    for back in range(0, 5):
+        day = (_dt.date.today() - _dt.timedelta(days=back)).isoformat()
+        try:
+            got = [str(s).strip().upper() for s in (pypsx.get_index_symbols(name, date=day) or []) if str(s).strip()]
+        except Exception:
+            continue
+        if got:
+            return got
+    return []
+
+
+_INDEX_ALIASES = {"KSE100": ("KSE100", "KSE-100"), "KMI30": ("KMI30", "KMI-30")}
+
+
+def index_bars_from(df) -> list[dict[str, Any]]:
+    rows, cols = _table(df)
+    if not rows:
+        return []
+    date_col = _find_col(cols, ("date",), ("day",), ("time",))
+    close_col = _find_col(cols, ("close",), ("level",), ("value",), ("index", "value"), avoid=("date", "prev", "change"))
+    open_col = _find_col(cols, ("open",), avoid=("interest",))
+    high_col = _find_col(cols, ("high",))
+    low_col = _find_col(cols, ("low",))
+    vol_col = _find_col(cols, ("volume",), avoid=("date",))
+    out = []
+    for row in rows:
+        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
+        close = _number(row.get(close_col)) if close_col is not None else None
+        if day == "-" or close is None or close <= 0:
+            continue
+        pick = lambda c: (_number(row.get(c)) if c is not None else None) or close
+        bar = {"date": day, "open": pick(open_col), "high": pick(high_col), "low": pick(low_col), "close": close}
+        bar["high"] = max(bar["high"], bar["open"], close)
+        bar["low"] = min(bar["low"], bar["open"], close)
+        volume = _number(row.get(vol_col)) if vol_col is not None else None
+        if volume is not None:
+            bar["volume"] = volume
+        out.append(bar)
+    out.sort(key=lambda b: b["date"])
+    return out
+
+
+def get_index_history_payload(index: str) -> dict[str, Any]:
+    key = str(index or "").upper().replace("-", "")
+    names = _INDEX_ALIASES.get(key)
+    if not names:
+        return {"error": "Invalid index"}
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    errors = []
+    for name in names:
+        try:
+            df = pypsx.get_index_history(name, start="2000-01-01", end=_date_back(0))
+        except Exception as exc:
+            errors.append(str(exc)[:150])
+            continue
+        bars = index_bars_from(df)
+        if bars:
+            return {"index": key, "bars": bars, "columns": _table(df)[1], "source": "pypsx"}
+    return {"error": "index history unavailable", "errors": errors}

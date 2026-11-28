@@ -43,3 +43,13 @@ export function aggregateIndexBars(bars: IndexBar[], interval: '1D' | '1W' | '1M
   }
   return [...groups.values()];
 }
+
+/** Older daily bars from the pyPSX archive ({date, open, high, low, close, volume?}) placed before PSX's own history. */
+export function prependArchiveBars(psx: IndexBar[], archive: unknown): IndexBar[] {
+  const rows = Array.isArray((archive as { bars?: unknown })?.bars) ? (archive as { bars: Record<string, unknown>[] }).bars : [];
+  // PSX stamps each daily bar at the close (16:00 PKT = 11:00 UTC); use the same time.
+  const older = parseIndexBars({ bars: rows.map(r => ({ ...r, time: Date.parse(`${r.date}T11:00:00Z`), volumeAvailable: r.volume != null })) });
+  if (!psx.length) return older;
+  const firstDay = new Date(psx[0].time).toISOString().slice(0, 10);
+  return [...older.filter(b => new Date(b.time).toISOString().slice(0, 10) < firstDay), ...psx];
+}

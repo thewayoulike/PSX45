@@ -263,7 +263,7 @@ export const fetchPypsxQuotes = async (symbols: string[]): Promise<Record<string
 };
 
 /** Refresh KSE-100 / KMI-30 constituents from pypsx (no API key). */
-export const fetchPypsxIndexSymbols = async (): Promise<{ KSE100?: string[]; KMI30?: string[] }> => {
+export const fetchPypsxIndexSymbols = async (): Promise<{ KSE100?: string[]; KMI30?: string[]; sectors?: Record<string, string> }> => {
     try {
         const qs = new URLSearchParams({ mode: 'indices' });
         const res = await fetchWithTimeout(`/api/pypsx?${qs.toString()}`, {}, 30000);
@@ -272,6 +272,7 @@ export const fetchPypsxIndexSymbols = async (): Promise<{ KSE100?: string[]; KMI
         return {
             KSE100: Array.isArray(json.KSE100) ? json.KSE100.map((s: string) => String(s).toUpperCase()) : undefined,
             KMI30: Array.isArray(json.KMI30) ? json.KMI30.map((s: string) => String(s).toUpperCase()) : undefined,
+            sectors: json.sectors && typeof json.sectors === 'object' ? json.sectors as Record<string, string> : undefined,
         };
     } catch (e) {
         console.warn('fetchPypsxIndexSymbols failed', e);
