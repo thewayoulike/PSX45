@@ -266,3 +266,39 @@ export async function fetchIndexArchive(index: 'KSE100' | 'KMI30' | string): Pro
   const json = await getJson(`/api/pypsx?mode=indexhistory&index=${index}`);
   return Array.isArray(json?.bars) ? { bars: json!.bars as unknown[] } : null;
 }
+
+// ---------------------------------------------------------------- server backtests and archive freshness
+
+export type PypsxBacktest = {
+  strategy: string; symbol: string; start: string; end: string;
+  totalReturn: number | null; sharpe: number | null; maxDrawdown: number | null; trades: number;
+  equity: { date: string; equity: number }[]; metrics: Record<string, number>;
+};
+
+/** One built-in pyPSX strategy on years of daily exchange data, run on the server. */
+export async function runPypsxBacktest(strategy: string, symbol: string, years: string): Promise<PypsxBacktest | { error: string }> {
+  const clean = cleanSymbol(symbol);
+  const url = `/api/pypsx?mode=backtest&symbol=${encodeURIComponent(clean)}&strategy=${encodeURIComponent(strategy)}&years=${encodeURIComponent(years)}`;
+  try {
+    const res = await cachedMarketFetch(url, () => fetch(url, { signal: AbortSignal.timeout(50000) }));
+    const json = await res.json().catch(() => null);
+    if (res.status === 504) return { error: 'The test took too long. Try fewer years.' };
+    if (!res.ok || !json || json.error) return { error: 'The exchange backtest is unavailable right now. Try again later or with fewer years.' };
+    return json as PypsxBacktest;
+  } catch {
+    return { error: 'The test took too long or the connection dropped. Try fewer years.' };
+  }
+}
+
+export type ArchiveDataset = { name: string; to: string; refreshed: string };
+/** What the exchange archive holds and when it was last refreshed (kept 30 minutes). */
+export async function fetchArchiveStatus(): Promise<ArchiveDataset[] | null> {
+  const key = 'psx_archive_status_v1';
+  const hit = readStore<ArchiveDataset[]>(key, 30 * 60 * 1000);
+  if (hit) return hit;
+  const json = await getJson('/api/pypsx?mode=status');
+  if (!Array.isArray(json?.datasets)) return null;
+  const rows = json!.datasets as ArchiveDataset[];
+  writeStore(key, rows);
+  return rows;
+}

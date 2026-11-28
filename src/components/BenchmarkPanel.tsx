@@ -22,6 +22,7 @@ interface Props {
 
 type Win = '1D' | '1W' | '1M' | LongWindow;
 const LONG: Win[] = ['3M', '1Y', '5Y', 'ALL'];
+const SHORT: Record<Win, string> = { '1D': 'Today', '1W': '1W', '1M': '1M', '3M': '3M', '1Y': '1Y', '5Y': '5Y', 'ALL': 'All' };
 const LABEL: Record<Win, string> = { '1D': 'Latest session', '1W': '1 Week', '1M': '1 Month', '3M': '3 Months', '1Y': '1 Year', '5Y': '5 Years', 'ALL': 'Since first trade' };
 const PHRASE: Record<Win, string> = { '1D': '', '1W': 'this week', '1M': 'this month', '3M': 'over 3 months', '1Y': 'over the past year', '5Y': 'over 5 years', 'ALL': 'since your first trade' };
 
@@ -70,7 +71,7 @@ export const BenchmarkPanel: React.FC<Props> = ({ data, portfolioTodayPct, quote
   const chip = (active: boolean) => `px-3 py-1 rounded-lg text-[11px] font-bold transition-colors ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
 
   return (
-    <div className="dashboard-benchmark bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800/60 shadow-card dark:shadow-card-dark p-5 h-full flex flex-col min-h-0">
+    <div className="dashboard-benchmark bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800/60 shadow-card dark:shadow-card-dark p-5 h-full flex flex-col min-h-0 overflow-y-auto">
       <div className="dashboard-benchmark-heading flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
           <h3 className="text-sm font-display font-black text-slate-900 dark:text-white uppercase tracking-widest">
@@ -84,8 +85,8 @@ export const BenchmarkPanel: React.FC<Props> = ({ data, portfolioTodayPct, quote
         </div>
         <div className="dashboard-benchmark-periods flex flex-wrap gap-1.5">
           {(['1D', '1W', '1M', ...(fullData?.length ? LONG : [])] as Win[]).map(w => (
-            <button key={w} onClick={() => setWin(w)} className={chip(win === w)}>
-              {LABEL[w]}
+            <button key={w} onClick={() => setWin(w)} className={chip(win === w)} title={LABEL[w]} aria-label={LABEL[w]} aria-pressed={win === w}>
+              {SHORT[w]}
             </button>
           ))}
         </div>
@@ -98,7 +99,7 @@ export const BenchmarkPanel: React.FC<Props> = ({ data, portfolioTodayPct, quote
             : 'A comparison needs complete daily prices. Refresh the performance chart to try again.'}
         </p>
       ) : (
-        <div className="flex-1 flex flex-col justify-between min-h-0">
+        <div className="flex-1 flex flex-col justify-between shrink-0">
           {/* Headline */}
           {stats.vsKse != null ? <div className={`flex items-center gap-2 mb-4 p-3 rounded-2xl ${stats.vsKse >= 0 ? 'bg-emerald-50 dark:bg-emerald-500/10' : 'bg-rose-50 dark:bg-rose-500/10'}`}>
             {stats.vsKse >= 0 ? <Trophy size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" /> : <TrendingDown size={18} className="text-rose-500 shrink-0" />}
@@ -128,7 +129,14 @@ export const BenchmarkPanel: React.FC<Props> = ({ data, portfolioTodayPct, quote
               <div className={`text-lg font-display font-black tabular-nums ${posNeg(stats.vsKse)}`}><FittedLine max={20}>{stats.vsKse == null ? '—' : `${stats.vsKse >= 0 ? '+' : ''}${stats.vsKse.toFixed(2)} pp`}</FittedLine></div>
             </div>
           </div>
-          <p className="text-[10px] text-slate-400 mt-auto pt-3 leading-snug">
+          {coverage && (coverage.kse.of > 0 || coverage.kmi.of > 0) && (
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-3 leading-snug" title={[...coverage.kse.tickers].join(', ')}>
+              You hold <b className="text-slate-700 dark:text-slate-200">{coverage.kse.held} of the {coverage.kse.of}</b> KSE-100 stocks
+              {coverage.kse.valuePct != null ? ` (${coverage.kse.valuePct.toFixed(0)}% of your stock value)` : ''} and <b className="text-slate-700 dark:text-slate-200">{coverage.kmi.held} of the {coverage.kmi.of}</b> KMI-30 stocks.
+              {coverage.kse.valuePct != null && coverage.kse.valuePct < 50 ? ' Most of your money is outside the KSE-100, so expect your results to move differently from it.' : ''}
+            </p>
+          )}
+          <p className="text-[10px] text-slate-400 mt-auto pt-2 leading-snug">
             {win === '1D'
               ? 'Today uses the P&L card’s calculation and same-session index changes.'
               : long
@@ -136,13 +144,6 @@ export const BenchmarkPanel: React.FC<Props> = ({ data, portfolioTodayPct, quote
                 : 'Compounded daily stock P&L percentages over available sessions, up to 30 days. A missing return makes the comparison unavailable. Cash, fees and dividends are excluded.'}
           </p>
         </div>
-      )}
-      {coverage && (coverage.kse.of > 0 || coverage.kmi.of > 0) && (
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-2 leading-snug" title={[...coverage.kse.tickers].join(', ')}>
-          You hold <b className="text-slate-700 dark:text-slate-200">{coverage.kse.held} of the {coverage.kse.of}</b> KSE-100 stocks
-          {coverage.kse.valuePct != null ? ` (${coverage.kse.valuePct.toFixed(0)}% of your stock value)` : ''} and <b className="text-slate-700 dark:text-slate-200">{coverage.kmi.held} of the {coverage.kmi.of}</b> KMI-30 stocks.
-          {coverage.kse.valuePct != null && coverage.kse.valuePct < 50 ? ' Most of your money is outside the KSE-100, so expect your results to move differently from it.' : ''}
-        </p>
       )}
     </div>
   );

@@ -216,5 +216,40 @@ class Benchmarks(unittest.TestCase):
             self.assertEqual(pypsx_lib.official_members(mod, "KSE-100"), [])
 
 
+class TradingTools(unittest.TestCase):
+    def test_backtest_payload(self):
+        class Result:
+            total_return = 42.5
+            sharpe_ratio = 0.91
+            max_drawdown = -18.2
+            trades = pd.DataFrame({"symbol": ["OGDC"] * 7})
+            equity_curve = pd.DataFrame({"date": pd.date_range("2016-01-01", periods=1000), "equity": range(1000)})
+            metrics = {"win_rate": 0.55, "label": "x"}
+            engine_version = "2.9"
+        calls = []
+        mod = types.ModuleType("pypsx")
+        mod.backtest = lambda strategy, symbols, **kw: calls.append((strategy, symbols, kw)) or Result()
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
+            out = pypsx_lib.get_backtest_payload("rsi_momentum", "ogdc", "10")
+        self.assertEqual(calls[0][:2], ("rsi_momentum", ["OGDC"]))
+        self.assertEqual((out["totalReturn"], out["sharpe"], out["maxDrawdown"], out["trades"]), (42.5, 0.91, -18.2, 7))
+        self.assertEqual(len(out["equity"]), 300)
+        self.assertEqual(out["equity"][-1]["equity"], 999.0)
+        self.assertEqual(out["metrics"], {"win_rate": 0.55})
+        self.assertEqual(pypsx_lib.get_backtest_payload("evil", "OGDC", "10"), {"error": "Unknown strategy or period"})
+        self.assertIsNone(validate_query({"mode": "backtest", "symbol": "OGDC", "strategy": "cci", "years": "5"}))
+        self.assertIsNotNone(validate_query({"mode": "backtest", "symbol": "OGDC", "strategy": "cci", "years": "7"}))
+
+    def test_equity_from_list_and_status(self):
+        pts = pypsx_lib.equity_points([{"date": "2026-01-01", "equity": 100}, {"date": "2026-01-02", "equity": 101}])
+        self.assertEqual(pts[1], {"date": "2026-01-02", "equity": 101.0})
+        mod = types.ModuleType("pypsx")
+        mod.get_archive_status = lambda: {"datasets": {"daily": {"max_date": "2026-11-27", "last_refreshed": "2026-11-27T16:40:00"}}, "runs": []}
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
+            out = pypsx_lib.get_archive_status_payload()
+        self.assertEqual(out["datasets"], [{"name": "daily", "to": "2026-11-27", "refreshed": "2026-11-27T16:40:00"}])
+        self.assertIsNone(validate_query({"mode": "status"}))
+
+
 if __name__ == "__main__":
     unittest.main()

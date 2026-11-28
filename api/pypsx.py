@@ -20,8 +20,9 @@ _LOCK = threading.Lock()
 _CACHE = OrderedDict()
 
 def run_market(q):
+    # A backtest replays years of bars, so it gets most of the function's 45 s limit.
     result = subprocess.run([sys.executable, str(MARKET_DIR / '_pypsx_worker.py'), json.dumps(q)],
-                            capture_output=True, text=True, timeout=35, check=True)
+                            capture_output=True, text=True, timeout=42 if q.get('mode') == 'backtest' else 35, check=True)
     if len(result.stdout) > 8_000_000:
         raise ValueError('Response exceeds size limit')
     return json.loads(result.stdout)
@@ -41,7 +42,7 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.cache_seconds = 15
         params = parse_qs(urlparse(self.path).query)
-        keys = {'mode','symbol','symbols','company','dividends','analysis','intraday','quote','period','interval','index','name','since','year','contains'}
+        keys = {'mode','symbol','symbols','company','dividends','analysis','intraday','quote','period','interval','index','name','since','year','contains','strategy','years'}
         q = {k: v[0] for k, v in params.items() if k in keys}
         invalid = validate_query(q)
         if invalid:
@@ -54,7 +55,7 @@ class handler(BaseHTTPRequestHandler):
                 return self._json(429, {'error': 'Too many requests. Please retry shortly.'})
         except Exception:
             return self._json(503, {'error': 'Market-data service temporarily unavailable.'})
-        self.cache_seconds = 21600 if q['mode'] in {'indices', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook', 'indexhistory'} else 1800 if q['mode'] == 'filings' else 300 if q['mode'] in {'company', 'dividends', 'analysis'} else 15
+        self.cache_seconds = 21600 if q['mode'] in {'indices', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook', 'indexhistory', 'backtest'} else 1800 if q['mode'] in {'status', 'filings'} else 300 if q['mode'] in {'company', 'dividends', 'analysis'} else 15
         key = json.dumps(q, sort_keys=True)
         with _LOCK:
             cached = _CACHE.get(key)
@@ -65,7 +66,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             payload = run_market(q)
             if payload.get('error') and not payload.get('quotes'):
-                if q['mode'] in {'company', 'dividends', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'filings', 'depth', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook', 'indexhistory'}:
+                if q['mode'] in {'company', 'dividends', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'filings', 'depth', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook', 'indexhistory', 'backtest', 'status'}:
                     # Say which source failed so a missing key or package is visible.
                     return self._json(502, {'error': 'Market data is temporarily unavailable.', 'detail': str(payload.get('error'))[:300]})
                 return self._json(502, {'error': 'Market data is temporarily unavailable.'})

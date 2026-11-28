@@ -17,6 +17,7 @@ import {
   filterBarsByLookback,
   runStrategyBacktest,
 } from '../utils/strategyBacktest';
+import { PypsxBacktestPanel } from './PypsxBacktestPanel';
 import type { OhlcBar } from '../services/psxData';
 import { useFreemium } from './FreemiumContext';
 
@@ -495,6 +496,8 @@ export const StrategyBacktest: React.FC<Props> = ({ onSymbolClick }) => {
           <span className="text-xs mt-2 inline-block">Includes PSX charges on every buy and sell. Educational only — not investment advice.</span>
         </div>
       )}
+
+      <PypsxBacktestPanel symbol={symbol} />
 
       <p className="text-[11px] text-slate-400 text-center pb-4">
         Signals fill at the signal-day close. Gaps fill at the next opening price; if both stop and target

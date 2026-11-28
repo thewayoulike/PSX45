@@ -1958,3 +1958,107 @@ def get_index_history_payload(index: str) -> dict[str, Any]:
         if bars:
             return {"index": key, "bars": bars, "columns": _table(df)[1], "source": "pypsx"}
     return {"error": "index history unavailable", "errors": errors}
+
+
+# ---------------------------------------------------------------- server-side backtests and archive freshness
+# pypsx.backtest runs one of its built-in strategies on daily archive bars (back to 1998),
+# filling at the next day's open with PSX fees, skipping days locked at the price limit.
+
+BACKTEST_STRATEGIES = (
+    "sma_momentum", "dual_sma_momentum", "rsi_momentum", "macd_crossover", "bollinger_mean_reversion",
+    "stochastic", "williams_r", "cci", "atr_breakout", "obv_momentum",
+)
+BACKTEST_YEARS = ("1", "3", "5", "10", "20")
+
+
+def _plain_number(value: Any) -> float | None:
+    num = _number(value)
+    return round(num, 4) if num is not None else None
+
+
+def equity_points(curve, limit: int = 300) -> list[dict[str, Any]]:
+    """Equity curve as [{date, equity}], thinned to at most `limit` points (always keeping the last)."""
+    if curve is None:
+        return []
+    if isinstance(curve, list):
+        rows = [dict(r) for r in curve if isinstance(r, dict)]
+        cols = list(rows[0].keys()) if rows else []
+    else:
+        rows, cols = _table(curve)
+    date_col = _find_col(cols, ("date",), ("time",), ("index",))
+    eq_col = _find_col(cols, ("equity",), ("value",), ("portfolio",), avoid=("date",))
+    points = []
+    for row in rows:
+        value = _number(row.get(eq_col)) if eq_col is not None else None
+        if value is None:
+            continue
+        points.append({"date": _iso_date(row.get(date_col)) if date_col is not None else "-", "equity": round(value, 2)})
+    if len(points) > limit:
+        step = len(points) / limit
+        points = [points[int(i * step)] for i in range(limit - 1)] + [points[-1]]
+    return points
+
+
+def get_backtest_payload(strategy: str, symbol: str, years: str) -> dict[str, Any]:
+    import datetime as _dt
+
+    if strategy not in BACKTEST_STRATEGIES or years not in BACKTEST_YEARS:
+        return {"error": "Unknown strategy or period"}
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    end = _dt.date.today() - _dt.timedelta(days=1)
+    start = end.replace(year=end.year - int(years))
+    try:
+        result = pypsx.backtest(strategy, [clean], start=start.isoformat(), end=end.isoformat(), initial_cash=1_000_000)
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    trades = getattr(result, "trades", None)
+    metrics = getattr(result, "metrics", None) or {}
+    if not isinstance(metrics, dict):
+        metrics = {k: getattr(metrics, k) for k in dir(metrics) if not k.startswith("_") and not callable(getattr(metrics, k))}
+    numeric = {str(k): _plain_number(v) for k, v in metrics.items() if _plain_number(v) is not None}
+    return {
+        "strategy": strategy, "symbol": clean, "start": start.isoformat(), "end": end.isoformat(),
+        "totalReturn": _plain_number(getattr(result, "total_return", None)),
+        "sharpe": _plain_number(getattr(result, "sharpe_ratio", None)),
+        "maxDrawdown": _plain_number(getattr(result, "max_drawdown", None)),
+        "trades": 0 if trades is None else int(len(trades)),
+        "equity": equity_points(getattr(result, "equity_curve", None)),
+        "metrics": dict(list(numeric.items())[:40]),
+        "engine": str(getattr(result, "engine_version", "") or ""),
+        "source": "pypsx",
+    }
+
+
+def _status_rows(datasets: Any) -> list[dict[str, Any]]:
+    """{name: {...}} or a table -> [{name, to, refreshed}] using whichever date keys are present."""
+    if hasattr(datasets, "to_dict") and not isinstance(datasets, dict):
+        rows, cols = _table(datasets)
+        name_col = _find_col(cols, ("dataset",), ("name",))
+        items = [(str(r.get(name_col)) if name_col is not None else str(i), r) for i, r in enumerate(rows)]
+    elif isinstance(datasets, dict):
+        items = [(str(k), v if isinstance(v, dict) else {"value": v}) for k, v in datasets.items()]
+    else:
+        return []
+    out = []
+    for name, info in items:
+        keys = list(info.keys())
+        to_key = _find_col(keys, ("to",), ("end",), ("max", "date"), ("last", "date"), ("latest",), ("through",), avoid=("refresh", "update", "run"))
+        ref_key = _find_col(keys, ("refresh",), ("updated",), ("last", "run"), ("loaded",))
+        to = info.get(to_key) if to_key is not None else None
+        ref = info.get(ref_key) if ref_key is not None else None
+        out.append({"name": name, "to": "" if _blank(to) else _iso_date(to), "refreshed": "" if _blank(ref) else str(ref)[:25]})
+    return out
+
+
+def get_archive_status_payload() -> dict[str, Any]:
+    try:
+        pypsx = _pypsx_archive()
+        status = pypsx.get_archive_status()
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    datasets = status.get("datasets", status) if isinstance(status, dict) else status
+    return {"datasets": _status_rows(datasets), "keys": list(status.keys()) if isinstance(status, dict) else [], "source": "pypsx"}
