@@ -45,6 +45,7 @@ export function PsxInNumbers() {
   const [book, setBook] = useState<Workbook | null>(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [find, setFind] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -54,6 +55,8 @@ export function PsxInNumbers() {
     return () => { live = false; };
   }, [year, sheet, open]);
 
+  const words = find.trim().toLowerCase();
+  const shown = !book ? [] : words ? book.rows.filter(r => r.some(v => String(v).toLowerCase().includes(words))) : book.rows;
   const cell = (v: string | number) => typeof v === 'number' ? v.toLocaleString('en-PK', { maximumFractionDigits: 2 }) : v;
   return (
     <section className="mk-panel mk-activity" aria-label="PSX in numbers">
@@ -64,17 +67,17 @@ export function PsxInNumbers() {
         <>
           <div className="mk-toolbar">
             <label>Year<select aria-label="Statistics year" value={year} onChange={e => { setYear(e.target.value); setSheet(''); }}>{years.map(y => <option key={y}>{y}</option>)}</select></label>
-            {!!book?.sheets.length && <label>Table<select aria-label="Statistics table" value={sheet || book.sheet} onChange={e => setSheet(e.target.value)}>{book.sheets.map(s => <option key={s}>{s}</option>)}</select></label>}
+            {(book?.sheets.length ?? 0) > 1 && <label>Table<select aria-label="Statistics table" value={sheet || book!.sheet} onChange={e => setSheet(e.target.value)}>{book!.sheets.map(s => <option key={s}>{s}</option>)}</select></label>}
+            <label>Find<input aria-label="Find in statistics" value={find} onChange={e => setFind(e.target.value)} placeholder="e.g. market capitalisation" /></label>
           </div>
           {loading ? <p className="mk-small">Loading statistics…</p> : !book || !book.rows.length ? <p className="mk-small">No statistics for {year} yet. Try an earlier year.</p> : (
             <>
-              <div className="mk-table-wrap">
-                <MobileDataTable aria-label={`PSX statistics ${year}`}>
-                  <thead><tr>{book.header.map(h => <th key={h}>{h.replace(/_/g, ' ')}</th>)}</tr></thead>
-                  <tbody>{book.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{cell(v)}</td>)}</tr>)}</tbody>
-                </MobileDataTable>
+              <div className="mk-table-wrap" style={{ maxHeight: 520, overflow: 'auto' }}>
+                <table className="mk-workbook" aria-label={`PSX statistics ${year}`}>
+                  <tbody>{shown.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} style={{ textAlign: typeof v === 'number' ? 'right' : 'left', whiteSpace: typeof v === 'number' ? 'nowrap' : undefined, fontWeight: j === 0 ? 600 : undefined }}>{cell(v)}</td>)}</tr>)}</tbody>
+                </table>
               </div>
-              <p className="mk-small">{book.truncated ? 'First 200 rows shown. ' : ''}Source: PSX market statistics workbook via pyPSX.</p>
+              <p className="mk-small">{find ? `${shown.length} of ${book.rows.length} rows match "${find}". ` : `${book.rows.length} rows. `}{book.truncated ? 'Very long sheet: the first part is shown. ' : ''}This is the exchange's own {year} statistics sheet ("{book.sheet}"), shown as it is laid out. Source: PSX via pyPSX.</p>
             </>
           )}
         </>

@@ -1820,29 +1820,46 @@ def _cell(value: Any) -> Any:
     return str(value).strip()[:120]
 
 
+def workbook_grid(df, limit: int = 1200) -> tuple[list[list[Any]], bool]:
+    """A raw spreadsheet sheet as rows of cells, with fully empty rows and columns removed."""
+    if df is None or getattr(df, "empty", True):
+        return [], False
+    grid = [[_cell(v) for v in row] for row in df.reset_index(drop=True).values.tolist()]
+    grid = [r for r in grid if any(v != "" for v in r)]
+    keep = [j for j in range(max((len(r) for r in grid), default=0)) if any(j < len(r) and r[j] != "" for r in grid)]
+    grid = [[r[j] if j < len(r) else "" for j in keep] for r in grid]
+    return grid[:limit], len(grid) > limit
+
+
+def _is_sheet_index(df) -> bool:
+    cols = {str(c).lower() for c in getattr(df, "columns", [])}
+    return {"sheet", "rows"}.issubset(cols)
+
+
 def get_workbook_payload(year: str = "", sheet: str = "") -> dict[str, Any]:
-    """The exchange's yearly market statistics: list of sheets, and one sheet as a table."""
+    """The exchange's yearly market statistics workbook. Without a sheet name pyPSX returns
+    the list of sheets, so the first sheet is opened automatically."""
     try:
         pypsx = _pypsx_archive()
     except Exception as exc:
         return {"error": str(exc)}
-    kwargs: dict[str, Any] = {}
-    if year:
-        kwargs["year"] = int(year)
-    if sheet:
-        kwargs["sheet"] = sheet
+    base: dict[str, Any] = {"year": int(year)} if year else {}
     try:
-        df = pypsx.get_market_workbook(**kwargs)
+        index = pypsx.get_market_workbook(**base)
     except Exception as exc:
         return {"error": str(exc)[:300]}
-    rows, cols = _table(df)
-    sheet_col = _find_col(cols, ("sheet",))
-    sheets = sorted({str(r.get(sheet_col)) for r in rows if not _blank(r.get(sheet_col))}) if sheet_col is not None else []
-    if sheet_col is not None and not sheet and sheets:
-        rows = [r for r in rows if str(r.get(sheet_col)) == sheets[0]]
-    keep = [c for c in cols if c not in ("index", sheet_col)][:12]
-    table = [[_cell(r.get(c)) for c in keep] for r in rows[:200]]
-    table = [r for r in table if any(v != "" for v in r)]
-    meta = getattr(df, "attrs", {}).get("meta", {}) if df is not None else {}
-    return {"year": year or str(meta.get("year", "")), "sheet": sheet or (sheets[0] if sheets else ""), "sheets": sheets,
-            "header": [str(c) for c in keep], "rows": table, "truncated": len(rows) > 200, "columns": cols, "source": "pypsx"}
+    sheets: list[str] = []
+    if _is_sheet_index(index):
+        sheet_col = next(c for c in index.columns if str(c).lower() == "sheet")
+        sheets = [str(v) for v in index[sheet_col].tolist() if not _blank(v)]
+    pick = sheet if sheet in sheets or (sheet and not sheets) else (sheets[0] if sheets else "")
+    df = index
+    if pick and sheets:
+        try:
+            df = pypsx.get_market_workbook(**base, sheet=pick)
+        except Exception as exc:
+            return {"error": str(exc)[:300]}
+    rows, truncated = workbook_grid(df)
+    return {"year": year, "sheet": pick, "sheets": sheets, "header": [], "rows": rows,
+            "truncated": truncated, "source": "pypsx"}
+

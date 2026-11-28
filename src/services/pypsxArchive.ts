@@ -247,7 +247,7 @@ export async function fetchMarketActivity(): Promise<MarketActivityData | null> 
 
 /** The exchange's yearly market statistics; one sheet at a time (kept a day). */
 export async function fetchWorkbook(year = '', sheet = ''): Promise<Workbook | null> {
-  const key = `psx_workbook_v1:${year}:${sheet}`;
+  const key = `psx_workbook_v2:${year}:${sheet}`;
   const hit = readStore<Workbook>(key, DAY);
   if (hit) return hit;
   const params = new URLSearchParams({ mode: 'workbook' });

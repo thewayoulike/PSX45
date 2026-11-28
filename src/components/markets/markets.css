@@ -215,3 +215,4 @@
 .dark .mk-embedded .mk-native-commodity-card.is-down{background:linear-gradient(125deg,#512b3a,#32232c);border-color:#704050}
 .dark .mk-embedded .mk-native-commodity-card.is-selected{border-color:var(--mk-green)}
 @container(max-width:540px){.mk-page .mk-native-commodity-card{padding:17px 20px;gap:7px}.mk-native-card-name{margin-bottom:4px}.mk-native-chart-readout>span:last-child{margin-left:0;flex-basis:100%}.mk-native-chart-toolbar{gap:12px}.mk-page .mk-commodity-ranges button{min-height:36px;padding:8px 11px}.mk-native-chart-empty{min-height:320px}}
+.mk-workbook{width:100%;border-collapse:collapse;font-size:12px}.mk-workbook td{padding:5px 8px!important;border-bottom:1px solid var(--mk-line);vertical-align:top;font-variant-numeric:tabular-nums}.mk-workbook tr:hover td{background:var(--mk-soft)}.mk-activity .mk-toolbar input{min-width:0;max-width:220px;padding:6px 10px;border:1px solid var(--mk-line);border-radius:8px;background:transparent;color:inherit}

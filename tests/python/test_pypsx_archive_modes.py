@@ -165,12 +165,16 @@ class MarketActivity(unittest.TestCase):
         self.assertEqual(items[0]["value"], 507500.0)
 
     def test_workbook_and_limits(self):
+        index = pd.DataFrame({"year": [2024], "sheet": ["Master Data Entry"], "cells": [9535], "rows": [804], "columns": [20]})
+        grid = pd.DataFrame([["Market capitalisation", None, 100.5], [None, None, None], ["Listed companies", None, 524]])
+        calls = []
         mod = types.ModuleType("pypsx")
-        mod.get_market_workbook = lambda **kw: pd.DataFrame({"sheet": ["Turnover", "Turnover", "Listed"], "month": ["Jan", "Feb", "Jan"], "shares": [10, 20, 5]})
+        mod.get_market_workbook = lambda **kw: calls.append(kw) or (grid if kw.get("sheet") else index)
         with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
-            out = pypsx_lib.get_workbook_payload("2025")
-        self.assertEqual((out["sheets"], out["sheet"], out["header"]), (["Listed", "Turnover"], "Listed", ["month", "shares"]))
-        self.assertEqual(out["rows"], [["Jan", 5.0]])
+            out = pypsx_lib.get_workbook_payload("2024")
+        self.assertEqual(calls, [{"year": 2024}, {"year": 2024, "sheet": "Master Data Entry"}])
+        self.assertEqual((out["sheets"], out["sheet"]), (["Master Data Entry"], "Master Data Entry"))
+        self.assertEqual(out["rows"], [["Market capitalisation", 100.5], ["Listed companies", 524.0]])
         self.assertIsNone(validate_query({"mode": "workbook", "year": "2025", "name": "Turnover"}))
         self.assertIsNotNone(validate_query({"mode": "workbook", "year": "1999"}))
         self.assertIsNone(validate_query({"mode": "marketactivity"}))
