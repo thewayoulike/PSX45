@@ -85,6 +85,18 @@ class StockExtras(unittest.TestCase):
         self.assertEqual([r["year"] for r in out["financials"]], ["2025", "2009"])
         self.assertEqual(out["financials"][0]["eps"], "12.25")
 
+    def test_circuit_prefers_ready_market_and_psx_rule(self):
+        df = pd.DataFrame({"symbol": ["X"] * 3, "date": ["2026-11-27"] * 3, "market": ["FUT", "REG", "ODL"],
+                           "upper_limit": [26.81, 25.64, 26.81], "lower_limit": [19.81, 20.98, 19.81], "ldcp": [23.31] * 3})
+        got = pypsx_lib.circuit_limits_from(df)
+        self.assertEqual((got["upper"], got["lower"], got["basis"]), (25.64, 20.98, "exchange"))
+        wide = pd.DataFrame({"date": ["2026-11-27"], "market": ["REG"], "upper_limit": [26.81], "lower_limit": [19.81], "ldcp": [23.31]})
+        got = pypsx_lib.circuit_limits_from(wide)
+        self.assertEqual((got["upper"], got["lower"], got["basis"]), (25.64, 20.98, "rule"))
+        cheap = pd.DataFrame({"date": ["2026-11-27"], "market": ["FUT"], "upper_limit": [6.0], "lower_limit": [4.0], "ldcp": [5.0]})
+        got = pypsx_lib.circuit_limits_from(cheap)
+        self.assertEqual((got["upper"], got["lower"], got["basis"]), (6.0, 4.0, "rule"))
+
     def test_filings_and_depth(self):
         filings = self._run(pypsx_lib.get_announcements_payload, "HUBC", "")
         self.assertEqual([i["title"] for i in filings["items"]], ["Final dividend", "Board meeting"])

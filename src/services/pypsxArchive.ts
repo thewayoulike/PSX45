@@ -110,7 +110,8 @@ export async function adjustmentEventsFor(symbol: string): Promise<AdjustmentEve
 
 // ---------------------------------------------------------------- stock page extras
 
-export type PriceLimits = { date: string; upper: number; lower: number };
+/** basis 'rule' = worked out from yesterday's close (10% or Rs 1) because the exchange row didn't fit. */
+export type PriceLimits = { date: string; upper: number; lower: number; close: number | null; basis: 'exchange' | 'rule' };
 export type RiskHaircut = { date: string; var: number | null; haircut: number | null };
 export type LongFinancialRow = { year: string; sales: string; totalIncome: string; profitAfterTax: string; eps: string };
 export type StockExtras = {
@@ -128,7 +129,7 @@ const cleanSymbol = (symbol: string) => symbol.toUpperCase().replace(/^PSX:/, ''
 export async function fetchStockExtras(symbol: string): Promise<StockExtras | null> {
   const clean = cleanSymbol(symbol);
   if (!clean || isFundTicker(clean)) return null;
-  const key = `psx_stock_extras_v1:${clean}`;
+  const key = `psx_stock_extras_v2:${clean}`;
   const hit = readStore<StockExtras>(key, DAY / 4);
   if (hit) return hit;
   const json = await getJson(`/api/pypsx?mode=extras&symbol=${encodeURIComponent(clean)}`);
@@ -136,7 +137,7 @@ export async function fetchStockExtras(symbol: string): Promise<StockExtras | nu
   const circuit = json.circuit as Partial<PriceLimits> | null;
   const risk = json.risk as StockExtras['risk'] | null;
   const out: StockExtras = {
-    circuit: circuit && circuit.upper && circuit.lower ? { date: String(circuit.date || ''), upper: Number(circuit.upper), lower: Number(circuit.lower) } : null,
+    circuit: circuit && circuit.upper && circuit.lower ? { date: String(circuit.date || ''), upper: Number(circuit.upper), lower: Number(circuit.lower), close: Number(circuit.close) > 0 ? Number(circuit.close) : null, basis: circuit.basis === 'rule' ? 'rule' : 'exchange' } : null,
     risk: risk?.latest ? { latest: risk.latest, series: Array.isArray(risk.series) ? risk.series : [] } : null,
     financials: Array.isArray(json.financials) ? json.financials as LongFinancialRow[] : [],
   };

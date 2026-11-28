@@ -1361,24 +1361,59 @@ def _table(df) -> tuple[list[dict[str, Any]], list[str]]:
     return reset.to_dict(orient="records"), [str(c) for c in reset.columns]
 
 
+_READY_MARKETS = ("REG", "READY", "RDY")
+
+
+def psx_price_band(close: float) -> tuple[float, float]:
+    """Ready-market daily limits: 10% of yesterday's close or Rs 1, whichever is bigger."""
+    step = max(close * 0.10, 1.0)
+    return round(max(close - step, 0.01), 2), round(close + step, 2)
+
+
 def circuit_limits_from(df) -> dict[str, Any] | None:
+    """Today's ready-market limits. The archive also lists other markets (wider bands), so
+    prefer the regular market and check its band against the PSX rule."""
     rows, cols = _table(df)
     if not rows:
         return None
     date_col = _find_col(cols, ("date",), ("day",))
     upper_col = _find_col(cols, ("upper",), ("max",), ("high",), avoid=("date",))
     lower_col = _find_col(cols, ("lower",), ("min",), ("low",), avoid=("date",))
+    market_col = _find_col(cols, ("market",))
+    close_col = _find_col(cols, ("ldcp",), ("prev", "close"), ("last", "close"))
     if upper_col is None or lower_col is None:
         return {"columns": cols}
-    best = None
+    parsed = []
     for row in rows:
         upper, lower = _number(row.get(upper_col)), _number(row.get(lower_col))
         if upper is None or lower is None or upper <= 0:
             continue
-        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
-        if best is None or day >= best["date"]:
-            best = {"date": day, "upper": upper, "lower": lower}
-    return {**best, "columns": cols} if best else {"columns": cols}
+        parsed.append({
+            "date": _iso_date(row.get(date_col)) if date_col is not None else "-",
+            "market": "" if market_col is None or _blank(row.get(market_col)) else str(row.get(market_col)).strip().upper(),
+            "upper": upper, "lower": lower,
+            "close": _number(row.get(close_col)) if close_col is not None else None,
+        })
+    if not parsed:
+        return {"columns": cols}
+    latest = max(r["date"] for r in parsed)
+    today = [r for r in parsed if r["date"] == latest]
+    ready = [r for r in today if r["market"] in _READY_MARKETS] or ([] if market_col is not None else today)
+    close = next((r["close"] for r in ready + today if r["close"]), None)
+    out: dict[str, Any] = {"date": latest, "close": close, "columns": cols,
+                           "markets": [{k: r[k] for k in ("market", "upper", "lower", "close")} for r in today][:8]}
+    pick = ready[0] if ready else None
+    if pick and close:
+        rule_lower, rule_upper = psx_price_band(close)
+        # A band wider than the PSX rule belongs to another market; use the rule instead.
+        if pick["upper"] > rule_upper + 0.011 or pick["lower"] < rule_lower - 0.011:
+            pick = None
+    if pick:
+        return {**out, "upper": pick["upper"], "lower": pick["lower"], "basis": "exchange"}
+    if close:
+        lower, upper = psx_price_band(close)
+        return {**out, "upper": upper, "lower": lower, "basis": "rule"}
+    return out
 
 
 def _as_percent(value: float | None) -> float | None:

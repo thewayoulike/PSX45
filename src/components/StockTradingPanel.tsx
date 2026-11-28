@@ -75,7 +75,9 @@ export const StockTradingPanel: React.FC<Props> = ({ symbol, price = 0 }) => {
             ) : <p className={help}>Live price not loaded yet.</p>}
             {where?.nearUpper && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">Close to the upper limit. If it locks there, buyers may not get shares until tomorrow.</p>}
             {where?.nearLower && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">Close to the lower limit. If it locks there, a sell order may not fill until tomorrow.</p>}
-            <p className={help}>PSX stops a share moving beyond these prices in one day. Set for {circuit.date || 'the latest session'}.</p>
+            <p className={help}>
+              PSX lets a share move at most 10% (or Rs 1, whichever is bigger) from yesterday's close{circuit.close ? ` of ${rs(circuit.close)}` : ''}. {circuit.basis === 'rule' ? 'Worked out from that rule' : 'Exchange limits'} for {circuit.date || 'the latest session'}.
+            </p>
           </div>
         )}
       </section>
