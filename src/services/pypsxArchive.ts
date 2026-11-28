@@ -162,3 +162,100 @@ export async function fetchMarketDepth(symbol: string): Promise<MarketDepth | nu
   if (!json || !Array.isArray(json.bids) || !Array.isArray(json.asks)) return null;
   return { bids: json.bids as DepthLevel[], asks: json.asks as DepthLevel[], at: Date.now() };
 }
+
+// ---------------------------------------------------------------- block trades and futures
+
+export type BlockTrade = { date: string; symbol: string; qty: number; price: number | null; value: number | null; market?: string };
+export type FuturesContract = { date: string; contract: string; price: number; volume: number | null };
+export type FuturesData = { date?: string; contracts: FuturesContract[]; series: { date: string; price: number }[]; oi: { date: string; oi: number }[] };
+
+let blocksPromise: Promise<BlockTrade[] | null> | null = null;
+/** Big negotiated deals across PSX in the last 30 days (one shared call, kept 6 hours). */
+export function fetchBlockTrades(): Promise<BlockTrade[] | null> {
+  if (blocksPromise) return blocksPromise;
+  const key = 'psx_block_trades_v1';
+  const hit = readStore<BlockTrade[]>(key, DAY / 4);
+  if (hit) return (blocksPromise = Promise.resolve(hit));
+  blocksPromise = getJson('/api/pypsx?mode=blocks').then(json => {
+    if (!Array.isArray(json?.items)) { blocksPromise = null; return null; }
+    const items = json!.items as BlockTrade[];
+    writeStore(key, items);
+    return items;
+  });
+  return blocksPromise;
+}
+
+/** One stock's futures prices and open interest over the last 30 days (kept 6 hours). */
+export async function fetchFutures(symbol: string): Promise<FuturesData | null> {
+  const clean = cleanSymbol(symbol);
+  if (!clean || isFundTicker(clean)) return null;
+  const key = `psx_futures_v1:${clean}`;
+  const hit = readStore<FuturesData>(key, DAY / 4);
+  if (hit) return hit;
+  const json = await getJson(`/api/pypsx?mode=futures&symbol=${encodeURIComponent(clean)}`);
+  if (!json) return null;
+  const out: FuturesData = {
+    date: typeof json.date === 'string' ? json.date : undefined,
+    contracts: Array.isArray(json.contracts) ? json.contracts as FuturesContract[] : [],
+    series: Array.isArray(json.series) ? json.series as FuturesData['series'] : [],
+    oi: Array.isArray(json.oi) ? json.oi as FuturesData['oi'] : [],
+  };
+  writeStore(key, out);
+  return out;
+}
+
+// ---------------------------------------------------------------- margin, short sales, post-close, yearly statistics
+
+export type MetricSeries = { series: { date: string; value: number }[]; metric: string | null };
+export type StockActivity = { margin: MetricSeries | null; shorts: MetricSeries | null; postClose: BlockTrade[] };
+export type Leader = { symbol: string; value: number; changePct?: number };
+export type MarketActivityData = { since: string; margin: { items: Leader[]; metric: string | null } | null; shorts: { items: Leader[]; metric: string | null } | null };
+export type Workbook = { year: string; sheet: string; sheets: string[]; header: string[]; rows: (string | number)[][]; truncated: boolean };
+
+const asSeries = (v: unknown): MetricSeries | null => {
+  const o = v as MetricSeries | null;
+  return o && Array.isArray(o.series) ? { series: o.series, metric: o.metric ?? null } : null;
+};
+
+/** One stock's margin-financed balance, short sales and after-close trades over 30 days (kept 6 hours). */
+export async function fetchStockActivity(symbol: string): Promise<StockActivity | null> {
+  const clean = cleanSymbol(symbol);
+  if (!clean || isFundTicker(clean)) return null;
+  const key = `psx_stock_activity_v1:${clean}`;
+  const hit = readStore<StockActivity>(key, DAY / 4);
+  if (hit) return hit;
+  const json = await getJson(`/api/pypsx?mode=activity&symbol=${encodeURIComponent(clean)}`);
+  if (!json) return null;
+  const post = json.postClose as { items?: BlockTrade[] } | null;
+  const out: StockActivity = { margin: asSeries(json.margin), shorts: asSeries(json.shorts), postClose: Array.isArray(post?.items) ? post!.items : [] };
+  writeStore(key, out);
+  return out;
+}
+
+/** Market-wide leaders over the last 7 days: margin-financed balances and short sales (kept 6 hours). */
+export async function fetchMarketActivity(): Promise<MarketActivityData | null> {
+  const key = 'psx_market_activity_v1';
+  const hit = readStore<MarketActivityData>(key, DAY / 4);
+  if (hit) return hit;
+  const json = await getJson('/api/pypsx?mode=marketactivity');
+  if (!json) return null;
+  const pick = (v: unknown) => { const o = v as { items?: Leader[]; metric?: string } | null; return o && Array.isArray(o.items) ? { items: o.items, metric: o.metric ?? null } : null; };
+  const out: MarketActivityData = { since: String(json.since || ''), margin: pick(json.margin), shorts: pick(json.shorts) };
+  writeStore(key, out);
+  return out;
+}
+
+/** The exchange's yearly market statistics; one sheet at a time (kept a day). */
+export async function fetchWorkbook(year = '', sheet = ''): Promise<Workbook | null> {
+  const key = `psx_workbook_v1:${year}:${sheet}`;
+  const hit = readStore<Workbook>(key, DAY);
+  if (hit) return hit;
+  const params = new URLSearchParams({ mode: 'workbook' });
+  if (year) params.set('year', year);
+  if (sheet) params.set('name', sheet);
+  const json = await getJson(`/api/pypsx?${params}`);
+  if (!json || !Array.isArray(json.rows)) return null;
+  const out = json as unknown as Workbook;
+  writeStore(key, out);
+  return out;
+}

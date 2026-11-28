@@ -1550,3 +1550,299 @@ def get_market_depth_payload(symbol: str) -> dict[str, Any]:
         "keys": [str(k) for k in depth.keys()],
         "source": "pypsx",
     }
+
+
+# ---------------------------------------------------------------- block trades and futures
+# Block trades: large negotiated deals, market-wide, last 30 days (one cached call for every
+# visitor). Futures: one stock's contract prices and open interest, last 30 days. Column names
+# are not documented, so they are found by keyword and returned for checking.
+
+
+def _date_back(days: int) -> str:
+    import datetime as _dt
+
+    return (_dt.date.today() - _dt.timedelta(days=days)).isoformat()
+
+
+def block_trade_rows(df, limit: int = 400) -> tuple[list[dict[str, Any]], list[str]]:
+    rows, cols = _table(df)
+    if not rows:
+        return [], cols
+    date_col = _find_col(cols, ("date",), ("day",))
+    sym_col = _find_col(cols, ("symbol",), ("code",), ("ticker",))
+    qty_col = _find_col(cols, ("qty",), ("quantity",), ("volume",), ("shares",), avoid=("date",))
+    price_col = _find_col(cols, ("rate",), ("price",), avoid=("date",))
+    value_col = _find_col(cols, ("value",), ("amount",), ("turnover",), avoid=("date",))
+    market_col = _find_col(cols, ("market",))
+    out = []
+    for row in rows:
+        symbol = "" if sym_col is None or _blank(row.get(sym_col)) else str(row.get(sym_col)).strip().upper()
+        qty = _number(row.get(qty_col)) if qty_col is not None else None
+        price = _number(row.get(price_col)) if price_col is not None else None
+        value = _number(row.get(value_col)) if value_col is not None else None
+        if value is None and qty is not None and price is not None:
+            value = qty * price
+        if not symbol or qty is None or qty <= 0:
+            continue
+        item: dict[str, Any] = {"date": _iso_date(row.get(date_col)) if date_col is not None else "-",
+                                "symbol": symbol, "qty": qty, "price": price, "value": value}
+        if market_col is not None and not _blank(row.get(market_col)):
+            item["market"] = str(row.get(market_col)).strip().upper()[:10]
+        out.append(item)
+    out.sort(key=lambda r: (r["date"], r["value"] or 0), reverse=True)
+    return out[:limit], cols
+
+
+def get_block_trades_payload(days: int = 30) -> dict[str, Any]:
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    start = _date_back(days)
+    try:
+        df = pypsx.get_block_trades(start=start, end=_date_back(0))
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    items, cols = block_trade_rows(df)
+    return {"items": items, "since": start, "columns": cols, "source": "pypsx"}
+
+
+def futures_from(prices_df, oi_df) -> dict[str, Any]:
+    prices, price_cols = _table(prices_df)
+    ois, oi_cols = _table(oi_df)
+    out: dict[str, Any] = {"contracts": [], "series": [], "oi": [], "columns": {"prices": price_cols, "oi": oi_cols}}
+
+    date_col = _find_col(price_cols, ("date",), ("day",))
+    contract_col = _find_col(price_cols, ("contract",), ("expiry",), ("series",), ("month",), avoid=("date",)) or \
+        _find_col(price_cols, ("expiry", "date"))
+    price_col = _find_col(price_cols, ("settle",), ("close",), ("last",), ("rate",), ("price",), avoid=("date", "prev", "ldcp"))
+    vol_col = _find_col(price_cols, ("volume",), ("qty",), avoid=("date",))
+    parsed = []
+    for row in prices:
+        price = _number(row.get(price_col)) if price_col is not None else None
+        if price is None or price <= 0:
+            continue
+        parsed.append({
+            "date": _iso_date(row.get(date_col)) if date_col is not None else "-",
+            "contract": "" if contract_col is None or _blank(row.get(contract_col)) else str(row.get(contract_col)).strip()[:20],
+            "price": price,
+            "volume": _number(row.get(vol_col)) if vol_col is not None else None,
+        })
+    if parsed:
+        latest = max(r["date"] for r in parsed)
+        out["date"] = latest
+        out["contracts"] = sorted([r for r in parsed if r["date"] == latest], key=lambda r: r["contract"])[:4]
+        # One price a day: the nearest contract, i.e. the first by name/expiry.
+        by_day: dict[str, dict[str, Any]] = {}
+        for r in sorted(parsed, key=lambda r: r["contract"]):
+            by_day.setdefault(r["date"], r)
+        out["series"] = [{"date": d, "price": by_day[d]["price"]} for d in sorted(by_day)][-30:]
+
+    oi_date = _find_col(oi_cols, ("date",), ("day",))
+    oi_col = _find_col(oi_cols, ("open", "interest"), ("oi",), ("position",), ("contracts",), avoid=("date", "change", "chg"))
+    totals: dict[str, float] = {}
+    for row in ois:
+        value = _number(row.get(oi_col)) if oi_col is not None else None
+        if value is None:
+            continue
+        day = _iso_date(row.get(oi_date)) if oi_date is not None else "-"
+        totals[day] = totals.get(day, 0.0) + value
+    out["oi"] = [{"date": d, "oi": totals[d]} for d in sorted(totals)][-30:]
+    return out
+
+
+def get_futures_payload(symbol: str) -> dict[str, Any]:
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    errors: dict[str, str] = {}
+    prices_df = oi_df = None
+    try:
+        prices_df = pypsx.get_futures_prices(clean)
+    except Exception as exc:
+        errors["prices"] = str(exc)[:200]
+    try:
+        oi_df = pypsx.get_futures_open_interest(clean)
+    except Exception as exc:
+        errors["oi"] = str(exc)[:200]
+    if len(errors) == 2:
+        return {"error": "futures unavailable", "errors": errors}
+    return {"symbol": clean, **futures_from(prices_df, oi_df), "errors": errors, "source": "pypsx"}
+
+
+# ---------------------------------------------------------------- margin, short sales, post-close, workbook
+# Columns are undocumented: each metric is picked by keyword (falling back to the first
+# numeric column) and the column list is returned so the choice can be checked.
+
+_MTS_WORDS = (("balance",), ("outstanding",), ("financed",), ("amount",), ("value",), ("volume",), ("qty",))
+_SHORT_WORDS = (("volume",), ("qty",), ("quantity",), ("shares",), ("value",), ("amount",))
+
+
+def _metric_col(rows: list[dict[str, Any]], cols: list[str], words: tuple[tuple[str, ...], ...]) -> Any:
+    col = _find_col(cols, *words, avoid=("date", "change", "chg", "pct", "%"))
+    if col is not None:
+        return col
+    for c in cols:
+        name = str(c).lower()
+        if any(w in name for w in ("date", "symbol", "code", "index", "year")):
+            continue
+        if any(_number(r.get(c)) is not None for r in rows[:5]):
+            return c
+    return None
+
+
+def metric_series(df, words, days: int = 30) -> dict[str, Any]:
+    """Daily totals of one metric for one stock, oldest first."""
+    rows, cols = _table(df)
+    out: dict[str, Any] = {"series": [], "metric": None, "columns": cols}
+    if not rows:
+        return out
+    date_col = _find_col(cols, ("date",), ("day",))
+    col = _metric_col(rows, cols, words)
+    if col is None:
+        return out
+    totals: dict[str, float] = {}
+    for row in rows:
+        value = _number(row.get(col))
+        if value is None:
+            continue
+        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
+        totals[day] = totals.get(day, 0.0) + value
+    out["metric"] = str(col)
+    out["series"] = [{"date": d, "value": totals[d]} for d in sorted(totals)][-days:]
+    return out
+
+
+def metric_leaders(df, words, latest_only: bool, limit: int = 15) -> dict[str, Any]:
+    """Market-wide ranking by symbol: the latest day's figure (balances) or the sum (daily volumes)."""
+    rows, cols = _table(df)
+    out: dict[str, Any] = {"items": [], "metric": None, "columns": cols}
+    if not rows:
+        return out
+    date_col = _find_col(cols, ("date",), ("day",))
+    sym_col = _find_col(cols, ("symbol",), ("code",), ("ticker",))
+    col = _metric_col(rows, cols, words)
+    if col is None or sym_col is None:
+        return out
+    days = sorted({_iso_date(r.get(date_col)) for r in rows}) if date_col is not None else ["-"]
+    first, last = days[0], days[-1]
+    by: dict[str, dict[str, float]] = {}
+    for row in rows:
+        symbol = "" if _blank(row.get(sym_col)) else str(row.get(sym_col)).strip().upper()
+        value = _number(row.get(col))
+        if not symbol or value is None:
+            continue
+        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
+        slot = by.setdefault(symbol, {"value": 0.0, "first": 0.0, "last": 0.0})
+        if latest_only:
+            if day == last:
+                slot["value"] += value
+                slot["last"] += value
+            if day == first:
+                slot["first"] += value
+        else:
+            slot["value"] += value
+    items = []
+    for symbol, slot in by.items():
+        item: dict[str, Any] = {"symbol": symbol, "value": slot["value"]}
+        if latest_only and slot["first"] > 0 and first != last:
+            item["changePct"] = round((slot["last"] - slot["first"]) / slot["first"] * 100, 2)
+        items.append(item)
+    items.sort(key=lambda r: r["value"], reverse=True)
+    out.update({"items": items[:limit], "metric": str(col), "from": first, "to": last})
+    return out
+
+
+def post_close_rows(df, symbol: str) -> tuple[list[dict[str, Any]], list[str]]:
+    rows, cols = _table(df)
+    if rows and _find_col(cols, ("symbol",), ("code",), ("ticker",)) is None:
+        df = df.assign(symbol=symbol)
+    items, cols2 = block_trade_rows(df, limit=60)
+    return [i for i in items if i["symbol"] == symbol], cols2 or cols
+
+
+def get_stock_activity(symbol: str) -> dict[str, Any]:
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    out: dict[str, Any] = {"symbol": clean, "source": "pypsx", "errors": {}}
+    calls = {
+        "margin": lambda: metric_series(pypsx.get_margin_trading(clean), _MTS_WORDS),
+        "shorts": lambda: metric_series(pypsx.get_blank_sales(clean), _SHORT_WORDS),
+        "postClose": lambda: dict(zip(("items", "columns"), post_close_rows(pypsx.get_post_close(clean), clean))),
+    }
+    for name, call in calls.items():
+        try:
+            out[name] = call()
+        except Exception as exc:
+            out[name] = None
+            out["errors"][name] = str(exc)[:200]
+    if len(out["errors"]) == len(calls):
+        return {"error": "activity unavailable", "errors": out["errors"]}
+    return out
+
+
+def get_market_activity_payload() -> dict[str, Any]:
+    """Market-wide leaders over the last 7 days: margin-financed balances and short sales."""
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    start, end = _date_back(7), _date_back(0)
+    out: dict[str, Any] = {"since": start, "source": "pypsx", "errors": {}}
+    calls = {
+        "margin": lambda: metric_leaders(pypsx.get_margin_trading(start=start, end=end), _MTS_WORDS, latest_only=True),
+        "shorts": lambda: metric_leaders(pypsx.get_blank_sales(start=start, end=end), _SHORT_WORDS, latest_only=False),
+    }
+    for name, call in calls.items():
+        try:
+            out[name] = call()
+        except Exception as exc:
+            out[name] = None
+            out["errors"][name] = str(exc)[:200]
+    if len(out["errors"]) == len(calls):
+        return {"error": "market activity unavailable", "errors": out["errors"]}
+    return out
+
+
+def _cell(value: Any) -> Any:
+    if _blank(value):
+        return ""
+    num = _number(value)
+    if num is not None and not isinstance(value, str):
+        return num
+    if hasattr(value, "strftime"):
+        return _iso_date(value)
+    return str(value).strip()[:120]
+
+
+def get_workbook_payload(year: str = "", sheet: str = "") -> dict[str, Any]:
+    """The exchange's yearly market statistics: list of sheets, and one sheet as a table."""
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    kwargs: dict[str, Any] = {}
+    if year:
+        kwargs["year"] = int(year)
+    if sheet:
+        kwargs["sheet"] = sheet
+    try:
+        df = pypsx.get_market_workbook(**kwargs)
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    rows, cols = _table(df)
+    sheet_col = _find_col(cols, ("sheet",))
+    sheets = sorted({str(r.get(sheet_col)) for r in rows if not _blank(r.get(sheet_col))}) if sheet_col is not None else []
+    if sheet_col is not None and not sheet and sheets:
+        rows = [r for r in rows if str(r.get(sheet_col)) == sheets[0]]
+    keep = [c for c in cols if c not in ("index", sheet_col)][:12]
+    table = [[_cell(r.get(c)) for c in keep] for r in rows[:200]]
+    table = [r for r in table if any(v != "" for v in r)]
+    meta = getattr(df, "attrs", {}).get("meta", {}) if df is not None else {}
+    return {"year": year or str(meta.get("year", "")), "sheet": sheet or (sheets[0] if sheets else ""), "sheets": sheets,
+            "header": [str(c) for c in keep], "rows": table, "truncated": len(rows) > 200, "columns": cols, "source": "pypsx"}

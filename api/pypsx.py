@@ -54,7 +54,7 @@ class handler(BaseHTTPRequestHandler):
                 return self._json(429, {'error': 'Too many requests. Please retry shortly.'})
         except Exception:
             return self._json(503, {'error': 'Market-data service temporarily unavailable.'})
-        self.cache_seconds = 21600 if q['mode'] in {'indices', 'actions', 'calendar', 'resolve', 'adjustments', 'extras'} else 1800 if q['mode'] == 'filings' else 300 if q['mode'] in {'company', 'dividends', 'analysis'} else 15
+        self.cache_seconds = 21600 if q['mode'] in {'indices', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook'} else 1800 if q['mode'] == 'filings' else 300 if q['mode'] in {'company', 'dividends', 'analysis'} else 15
         key = json.dumps(q, sort_keys=True)
         with _LOCK:
             cached = _CACHE.get(key)
@@ -65,7 +65,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             payload = run_market(q)
             if payload.get('error') and not payload.get('quotes'):
-                if q['mode'] in {'company', 'dividends', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'filings', 'depth'}:
+                if q['mode'] in {'company', 'dividends', 'actions', 'calendar', 'resolve', 'adjustments', 'extras', 'filings', 'depth', 'blocks', 'futures', 'activity', 'marketactivity', 'workbook'}:
                     # Say which source failed so a missing key or package is visible.
                     return self._json(502, {'error': 'Market data is temporarily unavailable.', 'detail': str(payload.get('error'))[:300]})
                 return self._json(502, {'error': 'Market data is temporarily unavailable.'})

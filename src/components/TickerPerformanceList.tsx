@@ -42,6 +42,8 @@ import { fetchCompanyFundamentals, fetchCompanyInfo, FundamentalsData, CompanyIn
 import { CompanyInfoPanel } from './CompanyInfoPanel';
 import { StockFinancialsPanel } from './StockFinancialsPanel';
 import { StockTradingPanel } from './StockTradingPanel';
+import { StockFuturesBlocks } from './StockFuturesBlocks';
+import { StockActivityCards } from './StockActivityCards';
 import { LongFinancialsCard } from './LongFinancialsCard';
 import { FilingsSearch } from './FilingsSearch';
 import { withRealPeriods } from '../utils/periodNames';
@@ -939,7 +941,7 @@ export const TickerPerformanceList: React.FC<TickerPerformanceListProps> = ({
                 {detailTab === 'financials' && <LongFinancialsCard symbol={selectedTicker} />}
 
                 {detailTab === 'chart' && (
-                    <div className="mt-2 flex flex-col gap-3"><HeadlineMoodCard symbol={selectedTicker} /><TimeframeAgreementCard symbol={selectedTicker} /><StockChart symbol={selectedTicker} /><StockTradingPanel symbol={selectedTicker} price={selectedTicker && currentPrices[selectedTicker] > 0 ? currentPrices[selectedTicker] : 0} /></div>
+                    <div className="mt-2 flex flex-col gap-3"><HeadlineMoodCard symbol={selectedTicker} /><TimeframeAgreementCard symbol={selectedTicker} /><StockChart symbol={selectedTicker} /><StockTradingPanel symbol={selectedTicker} price={selectedTicker && currentPrices[selectedTicker] > 0 ? currentPrices[selectedTicker] : 0} /><StockFuturesBlocks symbol={selectedTicker} price={selectedTicker && currentPrices[selectedTicker] > 0 ? currentPrices[selectedTicker] : 0} /><StockActivityCards symbol={selectedTicker} /></div>
                 )}
 
                 {detailTab === 'insiders' && (

@@ -117,5 +117,65 @@ class StockExtras(unittest.TestCase):
         self.assertIsNotNone(validate_query({"mode": "depth", "symbol": "bad sym"}))
 
 
+class BlocksAndFutures(unittest.TestCase):
+    def test_block_rows(self):
+        df = pd.DataFrame({"date": ["2026-11-20", "2026-11-26"], "symbol": ["hubc", "OGDC"], "quantity": [500000, 1000000], "rate": [200.0, 250.5], "market": ["REG", "REG"]})
+        items, cols = pypsx_lib.block_trade_rows(df)
+        self.assertEqual([i["symbol"] for i in items], ["OGDC", "HUBC"])
+        self.assertEqual(items[0]["value"], 250500000.0)
+        self.assertIn("rate", cols)
+
+    def test_futures(self):
+        prices = pd.DataFrame({"date": ["2026-11-26", "2026-11-26", "2026-11-27", "2026-11-27"], "contract": ["OGDC-DEC", "OGDC-JAN", "OGDC-DEC", "OGDC-JAN"], "settlement_price": [251, 253, 252, 254.5]})
+        oi = pd.DataFrame({"date": ["2026-11-26", "2026-11-27", "2026-11-27"], "open_interest": [1000, 700, 600], "oi_change": [5, 6, 7]})
+        out = pypsx_lib.futures_from(prices, oi)
+        self.assertEqual(out["date"], "2026-11-27")
+        self.assertEqual([c["contract"] for c in out["contracts"]], ["OGDC-DEC", "OGDC-JAN"])
+        self.assertEqual(out["series"], [{"date": "2026-11-26", "price": 251.0}, {"date": "2026-11-27", "price": 252.0}])
+        self.assertEqual(out["oi"], [{"date": "2026-11-26", "oi": 1000.0}, {"date": "2026-11-27", "oi": 1300.0}])
+        empty = pypsx_lib.futures_from(None, None)
+        self.assertEqual((empty["contracts"], empty["oi"]), ([], []))
+
+    def test_limits(self):
+        self.assertIsNone(validate_query({"mode": "blocks"}))
+        self.assertIsNone(validate_query({"mode": "futures", "symbol": "OGDC"}))
+        self.assertIsNotNone(validate_query({"mode": "futures", "symbol": "bad sym"}))
+
+
+class MarketActivity(unittest.TestCase):
+    def test_stock_series_picks_metric(self):
+        df = pd.DataFrame({"date": ["2026-11-26", "2026-11-27", "2026-11-27"], "symbol": ["OGDC"] * 3, "mts_balance": [100, 120, 30], "balance_chg": [1, 2, 3]})
+        out = pypsx_lib.metric_series(df, pypsx_lib._MTS_WORDS)
+        self.assertEqual(out["metric"], "mts_balance")
+        self.assertEqual(out["series"], [{"date": "2026-11-26", "value": 100.0}, {"date": "2026-11-27", "value": 150.0}])
+        fallback = pypsx_lib.metric_series(pd.DataFrame({"date": ["2026-11-27"], "symbol": ["X"], "foo": [7]}), pypsx_lib._SHORT_WORDS)
+        self.assertEqual((fallback["metric"], fallback["series"][0]["value"]), ("foo", 7.0))
+
+    def test_leaders(self):
+        df = pd.DataFrame({"date": ["2026-11-21", "2026-11-27", "2026-11-21", "2026-11-27"], "symbol": ["A", "A", "B", "B"], "balance": [100, 150, 500, 400]})
+        latest = pypsx_lib.metric_leaders(df, pypsx_lib._MTS_WORDS, latest_only=True)
+        self.assertEqual([(i["symbol"], i["value"], i["changePct"]) for i in latest["items"]], [("B", 400.0, -20.0), ("A", 150.0, 50.0)])
+        summed = pypsx_lib.metric_leaders(df, pypsx_lib._MTS_WORDS, latest_only=False)
+        self.assertEqual(summed["items"][0], {"symbol": "B", "value": 900.0})
+
+    def test_post_close_without_symbol_column(self):
+        df = pd.DataFrame({"date": ["2026-11-27"], "volume": [5000], "price": [101.5]})
+        items, _ = pypsx_lib.post_close_rows(df, "OGDC")
+        self.assertEqual(items[0]["symbol"], "OGDC")
+        self.assertEqual(items[0]["value"], 507500.0)
+
+    def test_workbook_and_limits(self):
+        mod = types.ModuleType("pypsx")
+        mod.get_market_workbook = lambda **kw: pd.DataFrame({"sheet": ["Turnover", "Turnover", "Listed"], "month": ["Jan", "Feb", "Jan"], "shares": [10, 20, 5]})
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
+            out = pypsx_lib.get_workbook_payload("2025")
+        self.assertEqual((out["sheets"], out["sheet"], out["header"]), (["Listed", "Turnover"], "Listed", ["month", "shares"]))
+        self.assertEqual(out["rows"], [["Jan", 5.0]])
+        self.assertIsNone(validate_query({"mode": "workbook", "year": "2025", "name": "Turnover"}))
+        self.assertIsNotNone(validate_query({"mode": "workbook", "year": "1999"}))
+        self.assertIsNone(validate_query({"mode": "marketactivity"}))
+        self.assertIsNone(validate_query({"mode": "activity", "symbol": "OGDC"}))
+
+
 if __name__ == "__main__":
     unittest.main()

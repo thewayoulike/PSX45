@@ -1,7 +1,7 @@
 """Runs in a bounded subprocess so timed-out upstream SDK work is terminated."""
 import json
 import sys
-from pypsx_lib import get_announcements_payload, get_market_depth_payload, get_stock_extras, get_adjustment_factors, get_calendar_payload, get_corporate_actions_batch, resolve_symbols, get_chart_analysis, get_company_info, get_dividend_snapshot, get_intraday_batch, get_intraday_ohlcv, get_quote, get_quotes, get_index_symbols_payload
+from pypsx_lib import get_stock_activity, get_market_activity_payload, get_workbook_payload, get_block_trades_payload, get_futures_payload, get_announcements_payload, get_market_depth_payload, get_stock_extras, get_adjustment_factors, get_calendar_payload, get_corporate_actions_batch, resolve_symbols, get_chart_analysis, get_company_info, get_dividend_snapshot, get_intraday_batch, get_intraday_ohlcv, get_quote, get_quotes, get_index_symbols_payload
 
 def compute(q):
     mode = q["mode"]
@@ -18,6 +18,11 @@ def compute(q):
     if mode == "extras": return get_stock_extras(symbol)
     if mode == "filings": return get_announcements_payload(symbol, q.get("contains", ""))
     if mode == "depth": return get_market_depth_payload(symbol)
+    if mode == "blocks": return get_block_trades_payload()
+    if mode == "futures": return get_futures_payload(symbol)
+    if mode == "activity": return get_stock_activity(symbol)
+    if mode == "marketactivity": return get_market_activity_payload()
+    if mode == "workbook": return get_workbook_payload(q.get("year", ""), q.get("name", ""))
     if mode == "resolve": return resolve_symbols(q.get("symbols", symbol))
     if mode == "quotes": return get_quotes(q.get("symbols", symbol))
     return get_index_symbols_payload(q.get("index", q.get("name", "")))
