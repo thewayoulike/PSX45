@@ -6,6 +6,7 @@ import { percentToRs } from '../utils/faceValues';
 import { formatDatePK } from '../utils/dates';
 import { isFundTicker } from '../utils/fundId';
 import { parseInsiderFilings, type InsiderFiling } from '../utils/insiderFilings';
+import { companyInfoIsThin, mergeCompanyProfile, parsePsxCompanyProfile } from '../utils/psxCompanyProfile';
 import {
   companyInfoToUpcomingPayouts,
   mergeXDatePayouts,
@@ -94,11 +95,22 @@ export interface CompanyInfoData {
     source?: string;
 }
 
+// The PSX company page feeds financials, company info and insider filings.
+// One download per symbol is shared for two minutes instead of three.
+const companyPages = new Map<string, { until: number; html: Promise<string | null> }>();
+export const fetchPsxCompanyPage = (ticker: string): Promise<string | null> => {
+  const symbol = ticker.toUpperCase().replace(/^PSX:/, '').trim();
+  const hit = companyPages.get(symbol);
+  if (hit && hit.until > Date.now()) return hit.html;
+  const html = fetchUrlWithFallback(`https://dps.psx.com.pk/company/${encodeURIComponent(symbol)}`);
+  companyPages.set(symbol, { until: Date.now() + 120_000, html });
+  html.then(h => { if (!h) companyPages.delete(symbol); });
+  return html;
+};
+
 // --- 1. Fetch Company Fundamentals (PSX Scraping) ---
 export const fetchCompanyFundamentals = async (ticker: string): Promise<FundamentalsData | null> => {
-  const targetUrl = `https://dps.psx.com.pk/company/${ticker.toUpperCase()}`;
-
-  const html = await fetchUrlWithFallback(targetUrl);
+  const html = await fetchPsxCompanyPage(ticker);
 
   if (html && html.length > 500) {
     try {
@@ -199,8 +211,23 @@ export const fetchCompanyFundamentals = async (ticker: string): Promise<Fundamen
   return null;
 };
 
-/** Company profile + dividends via pypsx-toolkit (Python on Vercel, script locally). */
+/** Profile from the PSX company page; used when the server's answer is thin. */
+export const fetchPsxCompanyProfile = async (ticker: string) => {
+  const html = await fetchPsxCompanyPage(ticker);
+  if (!html) return null;
+  try { return parsePsxCompanyProfile(html); } catch { return null; }
+};
+
+/** Company profile + dividends from the server, with gaps filled from the PSX company page. */
 export const fetchCompanyInfo = async (ticker: string): Promise<CompanyInfoData | null> => {
+  const clean = ticker.toUpperCase().replace('PSX:', '').trim();
+  if (!clean) return null;
+  const info = await fetchServerCompanyInfo(clean);
+  if (!companyInfoIsThin(info) || isFundTicker(clean)) return info;
+  return mergeCompanyProfile(info, await fetchPsxCompanyProfile(clean), clean);
+};
+
+const fetchServerCompanyInfo = async (ticker: string): Promise<CompanyInfoData | null> => {
   const clean = ticker.toUpperCase().replace('PSX:', '').trim();
   if (!clean) return null;
 
@@ -419,8 +446,7 @@ const classifyAnnouncement = (title: string): CompanyAnnouncement['kind'] => {
 };
 
 export const fetchCompanyAnnouncements = async (ticker: string): Promise<CompanyAnnouncement[]> => {
-  const url = `https://dps.psx.com.pk/company/${ticker.toUpperCase()}`;
-  const html = await fetchUrlWithFallback(url);
+  const html = await fetchPsxCompanyPage(ticker);
   if (!html || html.length < 500) return [];
 
   try {
@@ -466,7 +492,7 @@ export const fetchCompanyAnnouncements = async (ticker: string): Promise<Company
 
 /** Director / CEO / big-shareholder share dealings filed with PSX for one company. */
 export const fetchInsiderFilings = async (ticker: string): Promise<InsiderFiling[] | null> => {
-  const html = await fetchUrlWithFallback(`https://dps.psx.com.pk/company/${ticker.toUpperCase()}`);
+  const html = await fetchPsxCompanyPage(ticker);
   if (!html || html.length < 500) return null;
   try {
     return parseInsiderFilings(html);

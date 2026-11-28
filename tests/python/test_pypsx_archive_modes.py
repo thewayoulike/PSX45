@@ -97,6 +97,11 @@ class StockExtras(unittest.TestCase):
         got = pypsx_lib.circuit_limits_from(cheap)
         self.assertEqual((got["upper"], got["lower"], got["basis"]), (6.0, 4.0, "rule"))
 
+    def test_statements_skip_ratio_lines(self):
+        df = pd.DataFrame({"item": ["net profit margin", "profit after taxation", "eps growth", "earnings per share"], "year": [2025] * 4, "value": [17, 73500000, 12, 51.69]})
+        row = pypsx_lib.pypsx_statements(df)["annual"]["financials"][0]
+        self.assertEqual((row["profitAfterTax"], row["eps"]), ("73,500,000", "51.69"))
+
     def test_filings_and_depth(self):
         filings = self._run(pypsx_lib.get_announcements_payload, "HUBC", "")
         self.assertEqual([i["title"] for i in filings["items"]], ["Final dividend", "Board meeting"])

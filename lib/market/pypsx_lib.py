@@ -387,6 +387,8 @@ _FIN_ITEMS = {
     "eps": ["earnings per share", "eps"],
 }
 _FIN_KEYS = ("sales", "totalIncome", "profitAfterTax", "eps")
+# Ratio lines such as "net profit margin" or "EPS growth" are not amounts.
+_FIN_SKIP = ("margin", "growth", "ratio", "%", "percent", "yield", "per employee", "cover")
 
 
 def pypsx_statements(df, years: int = 6) -> dict[str, Any]:
@@ -400,7 +402,7 @@ def pypsx_statements(df, years: int = 6) -> dict[str, Any]:
         item = str(row.get("item", "")).strip().lower()
         year = str(row.get("year", "")).strip()
         value = _number(row.get("value"))
-        if not item or not year or value is None:
+        if not item or not year or value is None or any(w in item for w in _FIN_SKIP):
             continue
         for field, names in _FIN_ITEMS.items():
             exact = item in names

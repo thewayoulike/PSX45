@@ -231,12 +231,14 @@ export const TickerPerformanceList: React.FC<TickerPerformanceListProps> = ({
                   fetchCompanyFundamentals(selectedTicker),
                   fetchCompanyInfo(selectedTicker),
               ]);
-              // Prefer toolkit statements when present; keep scrape as backup.
+              // Toolkit statements are the fullest; pyPSX's backup has yearly rows only,
+              // so the PSX page tables win over it and it is used only when they fail.
               const toolkit = info?.statements;
               const toolkitHas =
                   (toolkit?.annual?.financials?.length || 0) > 0 ||
                   (toolkit?.quarterly?.financials?.length || 0) > 0;
-              const nextFundamentals = toolkitHas && toolkit ? toolkit : data;
+              const scrapeHas = (data?.annual?.financials?.length || 0) > 0 || (data?.quarterly?.financials?.length || 0) > 0;
+              const nextFundamentals = toolkitHas && toolkit && (info?.source !== 'pypsx' || !scrapeHas) ? toolkit : data;
               setFundamentals(nextFundamentals);
               setCompanyInfo(info);
               savePanel(panelKeys.profile(selectedTicker), { companyInfo: info, fundamentals: nextFundamentals });
