@@ -1271,3 +1271,63 @@ def resolve_symbols(symbols: Any) -> dict[str, Any]:
         if current and current != symbol:
             resolved[symbol] = current
     return {"resolved": resolved, "unknown": unknown, "source": "pypsx"}
+
+
+# ---------------------------------------------------------------- price adjustment factors
+# Two market-wide archive calls (bonus, split) give every stock's share-count
+# changes. The app divides older raw PSX prices by these factors for charts and
+# signals; portfolio valuation keeps raw prices because the ledger holds real shares.
+
+_SYMBOL_COLS = ("symbol", "code", "ticker", "company_code")
+
+
+def adjustment_factor(row: dict[str, Any], kind: str) -> float | None:
+    """Shares after the event for each share before, e.g. 1.1 for a 10% bonus, 2 for a 2-for-1 split."""
+    if kind == "bonus":
+        pct = _first_number(row, "bonus_pct")
+        return round(1 + pct / 100, 8) if pct is not None and pct > 0 else None
+    ratio = split_ratio_from_row(row)
+    return ratio if ratio is not None and ratio > 1 else None
+
+
+def get_adjustment_factors(since: str = "2000-01-01") -> dict[str, Any]:
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    events: dict[str, dict[str, float]] = {}
+    columns: list[str] = []
+    errors: dict[str, str] = {}
+    for kind in ("bonus", "split"):
+        try:
+            df = pypsx.get_corporate_actions(kind=kind, start=since, max_rows=50000)
+        except TypeError:
+            df = pypsx.get_corporate_actions(kind=kind, start=since)
+        except Exception as exc:
+            errors[kind] = str(exc)[:200]
+            continue
+        if df is None or getattr(df, "empty", True):
+            continue
+        reset = df.reset_index()
+        if not columns:
+            columns = [str(c) for c in reset.columns]
+        lower = {str(c).lower(): c for c in reset.columns}
+        sym_col = next((lower[c] for c in _SYMBOL_COLS if c in lower), None)
+        if sym_col is None:
+            errors[kind] = "no symbol column"
+            continue
+        for row in reset.to_dict(orient="records"):
+            if str(row.get("applied")).lower() in ("false", "0"):
+                continue
+            symbol = str(row.get(sym_col) or "").strip().upper()
+            ex = _iso_date(row.get("ex_date"))
+            factor = adjustment_factor(row, kind)
+            if not symbol or ex == "-" or factor is None:
+                continue
+            day = events.setdefault(symbol, {})
+            # A bonus and a split on one ex-date compound.
+            day[ex] = round(day.get(ex, 1.0) * factor, 8)
+    if not events and errors:
+        return {"error": "adjustment factors unavailable", "errors": errors}
+    factors = {s: [[d, f] for d, f in sorted(days.items())] for s, days in sorted(events.items())}
+    return {"factors": factors, "errors": errors, "columns": columns, "since": since, "source": "pypsx"}

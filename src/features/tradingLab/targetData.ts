@@ -1,3 +1,5 @@
+import {adjustBars} from '../../utils/priceAdjustment';
+import {adjustmentEventsFor} from '../../services/pypsxArchive';
 import {parseBars} from './engine';
 import {parsePriceBand,type TargetContext} from './targets';
 import {takeLabSlot,LAB_SYMBOL} from './labBudget';
@@ -12,7 +14,7 @@ export async function loadTargetContext(symbol:string,signal?:AbortSignal):Promi
   const read=async(url:string)=>{await takeLabSlot(controller.signal);const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Target context unavailable');return response.text();};
   try{
     const [history,quote]=await Promise.allSettled([
-      read('/api/proxy?ohlc='+encodeURIComponent(symbol)).then(text=>{const raw=JSON.parse(text);if(raw.symbol&&raw.symbol!==symbol)throw new Error('Wrong stock');return parseBars(raw.bars);}),
+      read('/api/proxy?ohlc='+encodeURIComponent(symbol)).then(async text=>{const raw=JSON.parse(text);if(raw.symbol&&raw.symbol!==symbol)throw new Error('Wrong stock');return adjustBars(parseBars(raw.bars),await adjustmentEventsFor(symbol));}),
       read('/api/proxy?url='+encodeURIComponent('https://dps.psx.com.pk/company/'+symbol)).then(html=>parsePriceBand(html,symbol))
     ]);
     const value:TargetContext={...(history.status==='fulfilled'?{daily:history.value}:{}),...(quote.status==='fulfilled'&&quote.value?{band:quote.value}:{}),standardBandAllowed:!symbol.includes('ETF')&&!symbol.includes('-')};

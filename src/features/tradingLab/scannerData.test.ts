@@ -3,6 +3,8 @@ import {setLabRequestInterval,LAB_REQUEST_INTERVAL_MS} from './labBudget';
 import {loadScanCandles} from './scannerData';
 import {ScanFeedError} from './scanner';
 import {DEFAULT_RULES} from './workflow';
+// Split/bonus factors come from a separate archive call; these tests cover the price feeds only.
+vi.mock('../../services/pypsxArchive',()=>({adjustmentEventsFor:async()=>[],loadAdjustmentFactors:async()=>({})}));
 const bar={time:1792715700000,open:100,high:101,low:99,close:100,volume:100};
 beforeEach(()=>setLabRequestInterval(0));
 afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers();setLabRequestInterval(LAB_REQUEST_INTERVAL_MS);});

@@ -1,5 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {loadCandles,loadResearch,safeUrl} from './data';
+// Split/bonus factors come from a separate archive call; these tests cover the price feeds only.
+vi.mock('../../services/pypsxArchive',()=>({adjustmentEventsFor:async()=>[],loadAdjustmentFactors:async()=>({})}));
 const candle={time:1792715700000,open:100,high:101,low:99,close:100,volume:100};
 afterEach(()=>vi.unstubAllGlobals());
 describe('isolated Trading Lab feeds',()=>{

@@ -31,7 +31,7 @@ export function MobileHoldingRow({holding: h, isFund, showBroker, displayName, l
     setPoints([]);if(!mobile||isFund||!ref.current)return;
     let active=true;
     const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();
-      fetchStockHistory(h.ticker,'1M').then(rows=>{if(active)setPoints(rows.filter(r=>Number.isFinite(r.price)&&r.price>0).map(r=>r.price));}).catch(()=>{});
+      fetchStockHistory(h.ticker,'1M',{adjusted:true}).then(rows=>{if(active)setPoints(rows.filter(r=>Number.isFinite(r.price)&&r.price>0).map(r=>r.price));}).catch(()=>{});
     },{rootMargin:'100px'});observer.observe(ref.current);
     return()=>{active=false;observer.disconnect();};
   },[h.ticker,isFund,mobile]);

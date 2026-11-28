@@ -212,7 +212,7 @@ export const runDailyScan = async (opts: RunDailyScanOpts): Promise<DailyScanSna
         referencePrice: a.summary.lastPrice, candleDate: a.candleDate || undefined, model: 'technical-26' });
       return;
     }
-    const history = await fetchStockHistory(c.symbol, '1Y');
+    const history = await fetchStockHistory(c.symbol, '1Y', { adjusted: true });
     const closes = history.map((h) => h.price);
     if (closes.length < 35) return;
     const price = c.current > 0 ? c.current : closes[closes.length - 1];

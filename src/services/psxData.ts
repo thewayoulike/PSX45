@@ -1,6 +1,8 @@
 import { cachedMarketFetch, mapConcurrent } from './marketCache';
 import { SECTOR_CODE_MAP } from './sectors';
 import { formatDatePK, isPsxMarketHours, todayPK } from '../utils/dates';
+import { adjustBars, adjustPoints } from '../utils/priceAdjustment';
+import { adjustmentEventsFor } from './pypsxArchive';
 import { appendNewerBars, candlesFromTicks, parseIntradayTicks } from '../utils/intradaySession';
 import { clipHistory } from '../utils/historyRange';
 
@@ -56,7 +58,12 @@ const fetchLivePriceData = async (symbol: string): Promise<{ time: number; price
 };
 
 // A. FETCH STOCK HISTORY
-export const fetchStockHistory = async (symbol: string, range: TimeRange = '1D'): Promise<{ time: number; price: number }[]> => {
+/**
+ * Closing prices from PSX. Raw by default: portfolio maths multiplies real share
+ * counts, which already include bonuses and splits. Pass { adjusted: true } for
+ * charts and signals, so a split doesn't look like a crash.
+ */
+export const fetchStockHistory = async (symbol: string, range: TimeRange = '1D', opts: { adjusted?: boolean } = {}): Promise<{ time: number; price: number }[]> => {
     const cleanSymbol = symbol.toUpperCase().replace('PSX:', '').trim();
     
     if (range === '1D') {
@@ -71,15 +78,18 @@ export const fetchStockHistory = async (symbol: string, range: TimeRange = '1D')
         try {
             const rawData = JSON.parse(htmlOrJson);
             if (rawData && rawData.data && Array.isArray(rawData.data)) {
-                return clipHistory(rawData.data
+                const points: { time: number; price: number }[] = rawData.data
                     .map((point: any[]) => {
                         const priceIndex = point.length >= 5 ? 4 : 1;
                         return {
-                            time: point[0] * 1000, 
+                            time: point[0] * 1000,
                             price: Number(point[priceIndex])
                         };
                     })
-                    .sort((a: any, b: any) => a.time - b.time), range);
+                    .sort((a: any, b: any) => a.time - b.time);
+                // Adjust the full series first: the ex-date may sit outside the clipped range.
+                const series = opts.adjusted ? adjustPoints(points, await adjustmentEventsFor(cleanSymbol)) : points;
+                return clipHistory(series, range);
             }
         } catch (e) { /* ignore */ }
     }
@@ -105,7 +115,8 @@ export interface OhlcBar {
  * Full historical OHLCV via /api/proxy?ohlc=SYMBOL → PSX POST /historical
  * (equivalent of: pypsx_toolkit.download(symbol, period="1y")).
  */
-export const fetchOHLCV = async (symbol: string): Promise<OhlcBar[]> => {
+export const fetchOHLCV = async (symbol: string, opts: { adjusted?: boolean } = {}): Promise<OhlcBar[]> => {
+    const adjusted = opts.adjusted !== false;
     const clean = symbol.toUpperCase().replace('PSX:', '').trim();
     if (!clean) return [];
     try {
@@ -118,7 +129,7 @@ export const fetchOHLCV = async (symbol: string): Promise<OhlcBar[]> => {
         const json = await res.json();
         if (json?.error) throw new Error(json.error);
         const bars = Array.isArray(json?.bars) ? json.bars : [];
-        return bars
+        const parsed: OhlcBar[] = bars
             .map((b: any) => ({
                 time: Number(b.time),
                 open: Number(b.open),
@@ -130,6 +141,8 @@ export const fetchOHLCV = async (symbol: string): Promise<OhlcBar[]> => {
             }))
             .filter((b: OhlcBar) => b.time > 0 && b.close > 0 && b.high > 0 && b.low > 0 && b.open > 0)
             .sort((a: OhlcBar, b: OhlcBar) => a.time - b.time);
+        // Charts and signals: divide prices before a bonus or split by its factor.
+        return adjusted ? adjustBars(parsed, await adjustmentEventsFor(clean)) : parsed;
     } catch (e) {
         console.warn('fetchOHLCV failed', e);
         return [];
@@ -320,7 +333,8 @@ export const fetchLatestCloses = async (
         if (Date.now() < historyPausedUntil) break;
         const chunk = batch.slice(i, i + concurrency);
         await Promise.all(chunk.map(async (sym) => {
-            const bars = await fetchOHLCV(sym);
+            // Raw: the day's change compares against the exchange's own previous close.
+            const bars = await fetchOHLCV(sym, { adjusted: false });
             const last = bars[bars.length - 1];
             const prev = bars.length >= 2 ? bars[bars.length - 2] : null;
             const prevClose = prev && prev.close > 0 ? prev.close : 0;

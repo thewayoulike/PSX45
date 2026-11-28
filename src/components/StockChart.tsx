@@ -2342,6 +2342,15 @@ export const StockChart: React.FC<Props> = ({ symbol, layout = 'default' }) => {
   const [loaded, setLoaded] = useState(false);
   const [range, setRange] = useState('3M');
   const [mode, setMode] = useState<ChartMode>('candle');
+  // Daily prices adjusted for bonuses and splits (on by default), so an ex-date
+  // doesn't look like a crash. Raw shows the exchange's prices as traded.
+  const [splitAdjusted, setSplitAdjusted] = useState<boolean>(() => {
+    try { return localStorage.getItem('psx_chart_split_adjusted') !== 'false'; } catch { return true; }
+  });
+  const toggleSplitAdjusted = () => setSplitAdjusted(v => {
+    try { localStorage.setItem('psx_chart_split_adjusted', String(!v)); } catch { /* storage blocked */ }
+    return !v;
+  });
   const [candleInterval, setCandleInterval] = useState<CandleInterval>('day');
   const [err, setErr] = useState('');
   const [fitAllTime, setFitAllTime] = useState(false);
@@ -2515,7 +2524,7 @@ export const StockChart: React.FC<Props> = ({ symbol, layout = 'default' }) => {
         return;
       }
 
-      const bars = await fetchOHLCV(symbol);
+      const bars = await fetchOHLCV(symbol, { adjusted: splitAdjusted });
       if (sequence !== loadSequence.current) return;
       if (bars.length >= 5) {
         setOhlc(bars);
@@ -2523,7 +2532,7 @@ export const StockChart: React.FC<Props> = ({ symbol, layout = 'default' }) => {
         setLineFallback([]);
         if (!silent) setErr('');
       } else {
-        const d = await fetchStockHistory(symbol, '1Y');
+        const d = await fetchStockHistory(symbol, '1Y', { adjusted: splitAdjusted });
         if (sequence !== loadSequence.current) return;
         setOhlc([]);
         setOhlcIdentity(identity);
@@ -2559,7 +2568,7 @@ export const StockChart: React.FC<Props> = ({ symbol, layout = 'default' }) => {
     load();
     return () => { loadSequence.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [symbol, candleInterval, range]);
+  }, [symbol, candleInterval, range, splitAdjusted]);
 
   // Quiet auto-refresh while the chart is open. Skip ALL — full history refetch is too heavy.
   useEffect(() => {
@@ -3324,6 +3333,19 @@ export const StockChart: React.FC<Props> = ({ symbol, layout = 'default' }) => {
               BB + RSI
             </button>
           </div>
+          {!isIntradayInterval(candleInterval) && (
+            <button
+              type="button"
+              onClick={toggleSplitAdjusted}
+              aria-pressed={splitAdjusted}
+              title={splitAdjusted
+                ? "Prices before a bonus or split are scaled to today's share count, so the ex-date doesn't look like a crash. Click to see the prices as traded."
+                : 'Showing prices as traded. A bonus or split shows as a sudden drop. Click to adjust.'}
+              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold shadow-sm ${splitAdjusted ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500'}`}
+            >
+              {splitAdjusted ? 'Split-adjusted' : 'As traded'}
+            </button>
+          )}
           <div className="flex items-center gap-1.5">
             <label className="sr-only" htmlFor="chart-candle-interval">Candle</label>
             <select

@@ -2,6 +2,7 @@ import { cachedMarketFetch } from './marketCache';
 import { isFundTicker } from '../utils/fundId';
 import type { PsxCorporateAction } from '../utils/missingCorporateActions';
 import { setExtraHolidays } from '../features/tradingLab/psxCalendar';
+import type { AdjustmentEvent, AdjustmentFactors } from '../utils/priceAdjustment';
 
 // Exchange archive data via pyPSX. Every visitor shares one API budget on the
 // server, so results are kept in this browser for a day and reused.
@@ -82,4 +83,27 @@ export async function loadPsxHolidays(year = new Date().getFullYear()): Promise<
   }
   setExtraHolidays(days);
   return days;
+}
+
+let factorsPromise: Promise<AdjustmentFactors> | null = null;
+/** Every stock's bonus and split factors (two market-wide archive calls, kept for a day). */
+export function loadAdjustmentFactors(): Promise<AdjustmentFactors> {
+  if (factorsPromise) return factorsPromise;
+  const key = 'psx_adjust_factors_v1';
+  const hit = readStore<AdjustmentFactors>(key, DAY);
+  if (hit) return (factorsPromise = Promise.resolve(hit));
+  factorsPromise = getJson('/api/pypsx?mode=adjustments').then(json => {
+    const factors = json?.factors && typeof json.factors === 'object' ? json.factors as AdjustmentFactors : null;
+    if (!factors) { factorsPromise = null; return {}; } // retry on the next chart load
+    writeStore(key, factors);
+    return factors;
+  });
+  return factorsPromise;
+}
+
+/** Bonus and split events for one stock; empty when unknown or unavailable. */
+export async function adjustmentEventsFor(symbol: string): Promise<AdjustmentEvent[]> {
+  const clean = symbol.toUpperCase().replace(/^PSX:/, '').trim();
+  if (!clean || isFundTicker(clean)) return [];
+  try { return (await loadAdjustmentFactors())[clean] || []; } catch { return []; }
 }

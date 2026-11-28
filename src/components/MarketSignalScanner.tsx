@@ -536,7 +536,7 @@ export const MarketSignalScanner: React.FC<{
             summary: technical.summary, technical, plan: technical.plan, strategy: 'composite', timeframes: timeframeAgreement(bars) });
           return;
         }
-        const history = await fetchStockHistory(c.symbol, '1Y');
+        const history = await fetchStockHistory(c.symbol, '1Y', { adjusted: true });
         const closes = history.map((h) => h.price);
         if (closes.length < 35) return;
         const price = c.current > 0 ? c.current : closes[closes.length - 1];

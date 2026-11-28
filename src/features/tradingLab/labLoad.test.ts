@@ -3,6 +3,8 @@ import {takeLabSlot,setLabRequestInterval,LAB_REQUEST_INTERVAL_MS} from './labBu
 import {runMarketScan,ScanFeedError,type MarketSymbol,type ScanRow} from './scanner';
 import {loadScanBatch} from './scannerData';
 import {DEFAULT_RULES} from './workflow';
+// Split/bonus factors come from a separate archive call; these tests cover the price feeds only.
+vi.mock('../../services/pypsxArchive',()=>({adjustmentEventsFor:async()=>[],loadAdjustmentFactors:async()=>({})}));
 
 const START=Date.UTC(2026,9,5,12);
 const stocks=(n:number):MarketSymbol[]=>Array.from({length:n},(_,i)=>({symbol:'S'+i,name:'S'+i,sector:'',volume:1}));

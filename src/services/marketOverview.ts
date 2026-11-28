@@ -1,3 +1,5 @@
+import { adjustPoints } from '../utils/priceAdjustment';
+import { adjustmentEventsFor } from './pypsxArchive';
 import { parseIndexBars } from './indexChart';
 import { SECTOR_CODE_MAP } from './sectors';
 import type { MutualFundRecord } from './mufapData';
@@ -157,7 +159,8 @@ export async function loadMarketData(kind: string, force = false): Promise<Marke
     } else if (kind.startsWith('history:')) {
       const symbol = kind.slice(8);
       if (!/^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(symbol)) throw new Error('Invalid symbol');
-      data = parseMarketHistory(await portal(`/timeseries/eod/${symbol}`, 'json'));
+      // Adjusted for bonuses and splits so returns and 52-week ranges are not distorted.
+      data = adjustPoints(parseMarketHistory(await portal(`/timeseries/eod/${symbol}`, 'json')), await adjustmentEventsFor(symbol));
       if (data.length < 2) throw new Error('Price history is unavailable.');
     } else {
       const raw = await request(`/api/proxy?feed=${encodeURIComponent(kind)}`, 'json', ['fx-heatmap', 'news'].includes(kind) ? 30000 : 18000);

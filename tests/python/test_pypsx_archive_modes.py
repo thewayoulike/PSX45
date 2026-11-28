@@ -50,5 +50,19 @@ class Limits(unittest.TestCase):
         self.assertIsNone(validate_query({"mode": "resolve", "symbols": "LINDE"}))
 
 
+class AdjustmentFactors(unittest.TestCase):
+    def test_market_wide_factors_compound_and_skip_quarantined(self):
+        def actions(kind=None, start=None, max_rows=None):
+            if kind == "bonus":
+                return pd.DataFrame({"symbol": ["HUBC", "OGDC", "PSO"], "ex_date": ["2026-03-12", "2026-04-01", "2026-04-02"], "kind": ["bonus", "bonus+dividend", "bonus"], "bonus_pct": [10, 25, 50], "applied": [True, True, False]})
+            return pd.DataFrame({"symbol": ["HUBC"], "ex_date": ["2026-03-12"], "kind": ["split"], "price_factor": [0.5]})
+        mod = types.ModuleType("pypsx")
+        mod.get_corporate_actions = actions
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": mod}):
+            payload = pypsx_lib.get_adjustment_factors()
+        self.assertEqual(payload["factors"], {"HUBC": [["2026-03-12", 2.2]], "OGDC": [["2026-04-01", 1.25]]})
+        self.assertIsNone(validate_query({"mode": "adjustments"}))
+
+
 if __name__ == "__main__":
     unittest.main()

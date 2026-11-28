@@ -1,3 +1,5 @@
+import {adjustBars,type AdjustmentFactors} from '../../utils/priceAdjustment';
+import {adjustmentEventsFor,loadAdjustmentFactors} from '../../services/pypsxArchive';
 import {marketTableMarkup,marketNumber} from '../../services/marketOverview';
 import {SECTOR_CODE_MAP} from '../../services/sectors';
 import {parseBars} from './engine';
@@ -76,7 +78,9 @@ export async function loadScanCandles(symbol:string,kind:ScanKind,signal:AbortSi
   if(!raw||typeof raw!=='object')throw new ScanFeedError('Market feed returned an unreadable response.');
   if(raw?.error)throw new ScanFeedError('Market feed is temporarily unavailable.');
   if(raw.symbol&&raw.symbol!==symbol)throw new Error('The feed returned a different stock.');
-  const bars=parseBars(raw.bars);if(!bars.length)throw new Error('No usable candle history returned.');
+  const rawBars=parseBars(raw.bars);if(!rawBars.length)throw new Error('No usable candle history returned.');
+  // Daily signals use split- and bonus-adjusted prices so an ex-date is not read as a crash.
+  const bars=kind==='daily'?adjustBars(rawBars,await adjustmentEventsFor(symbol)):rawBars;
   if(signal.aborted)throw new DOMException('Scan cancelled','AbortError');
   const value={symbol,bars,source:String(raw.source||'PSX market feed'),retrievedAt:new Date().toISOString()};
   cache.delete(key);cache.set(key,{expires:Date.now()+(kind==='daily'?300000:30000),value});
@@ -107,9 +111,11 @@ export async function loadScanBatch(symbols:string[],kind:ScanKind,signal:AbortS
     const url=kind==='daily'?`/api/proxy?ohlcBatch=${list}`:`/api/pypsx?mode=intraday&symbols=${list}&interval=5m&period=5d`;
     let raw:any;try{raw=JSON.parse(await request(url,signal));}catch(e){if(e instanceof SyntaxError)throw new ScanFeedError('Market feed returned an unreadable response.');throw e;}
     if(!raw||typeof raw.batch!=='object'||!raw.batch)throw new ScanFeedError(raw?.error?'Market feed is temporarily unavailable.':'Market feed returned an unreadable response.');
+    const factors=kind==='daily'?await loadAdjustmentFactors().catch(()=>({} as AdjustmentFactors)):{} as AdjustmentFactors;
     for(const symbol of missing){
       try{
-        const value=parseScanPayload(symbol,raw.batch[symbol]);
+        const parsed=parseScanPayload(symbol,raw.batch[symbol]);
+        const value=kind==='daily'?{...parsed,bars:adjustBars(parsed.bars,factors[symbol])}:parsed;
         cache.delete(kind+':'+symbol);cache.set(kind+':'+symbol,{expires:Date.now()+(kind==='daily'?300000:30000),value});
         result.set(symbol,value);
       }catch(e){result.set(symbol,e instanceof Error?e:new Error('History unavailable.'));}

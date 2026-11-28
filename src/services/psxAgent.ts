@@ -339,7 +339,7 @@ export const executeTool = async (name: string, args: any, ctx: AgentContext): P
     case "get_technical_analysis": {
       const sym = String(args?.symbol || '').trim().toUpperCase();
       if (!sym) return { error: "No symbol provided." };
-      const hist = await fetchStockHistory(sym, '6M');
+      const hist = await fetchStockHistory(sym, '6M', { adjusted: true });
       if (!hist || hist.length < 30) return { error: `Not enough price history for ${sym} to run technical analysis.` };
       const closes = hist.map(p => p.price);
       const sig = computeSignal(closes);
@@ -373,7 +373,7 @@ export const executeTool = async (name: string, args: any, ctx: AgentContext): P
       const sym = String(args?.symbol || '').trim().toUpperCase();
       const range = (args?.range || '1M') as any;
       if (!sym) return { error: "No symbol provided." };
-      const hist = await fetchStockHistory(sym, range);
+      const hist = await fetchStockHistory(sym, range, { adjusted: true });
       if (!hist || hist.length < 2) return { error: `No price history available for ${sym}.` };
       const prices = hist.map(p => p.price);
       const first = prices[0], last = prices[prices.length - 1];
