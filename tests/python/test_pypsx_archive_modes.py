@@ -64,5 +64,41 @@ class AdjustmentFactors(unittest.TestCase):
         self.assertIsNone(validate_query({"mode": "adjustments"}))
 
 
+class StockExtras(unittest.TestCase):
+    def _mod(self):
+        mod = types.ModuleType("pypsx")
+        mod.get_circuit_limits = lambda symbol, **kw: pd.DataFrame({"date": ["2026-11-26", "2026-11-27"], "upper_limit": [110.0, 112.5], "lower_limit": [90.0, 92.1]})
+        mod.get_var_haircuts = lambda symbol, **kw: pd.DataFrame({"date": ["2026-11-26", "2026-11-27"], "var": [0.18, 0.2], "haircut": [0.25, 0.25]})
+        mod.get_fundamentals = lambda symbol, **kw: pd.DataFrame({"statement": ["income_statement"] * 4, "item": ["sales", "eps", "sales", "eps"], "year": [2009, 2009, 2025, 2025], "value": [100, 1.5, 900, 12.25]})
+        mod.get_announcements = lambda symbol, **kw: pd.DataFrame({"date": [pd.Timestamp("2026-10-01 14:05"), pd.Timestamp("2026-11-20")], "title": ["Board meeting", "Final dividend"], "pdf_url": ["https://dps.psx.com.pk/a.pdf", ""]})
+        mod.get_market_depth = lambda symbol: {"bids": [{"price": 100, "qty": 500, "orders": 3}, {"price": 0, "qty": 1}], "asks": [{"price": 100.5, "qty": 200, "orders": 1}]}
+        return mod
+
+    def _run(self, fn, *args):
+        with patch.object(pypsx_lib, "_require_pypsx_keys", return_value=None), patch.dict(sys.modules, {"pypsx": self._mod()}):
+            return fn(*args)
+
+    def test_extras(self):
+        out = self._run(pypsx_lib.get_stock_extras, "hubc")
+        self.assertEqual((out["circuit"]["date"], out["circuit"]["upper"], out["circuit"]["lower"]), ("2026-11-27", 112.5, 92.1))
+        self.assertEqual(out["risk"]["latest"], {"date": "2026-11-27", "var": 20.0, "haircut": 25.0})
+        self.assertEqual([r["year"] for r in out["financials"]], ["2025", "2009"])
+        self.assertEqual(out["financials"][0]["eps"], "12.25")
+
+    def test_filings_and_depth(self):
+        filings = self._run(pypsx_lib.get_announcements_payload, "HUBC", "")
+        self.assertEqual([i["title"] for i in filings["items"]], ["Final dividend", "Board meeting"])
+        self.assertEqual(filings["items"][1], {"date": "2026-10-01", "title": "Board meeting", "time": "14:05", "link": "https://dps.psx.com.pk/a.pdf"})
+        depth = self._run(pypsx_lib.get_market_depth_payload, "HUBC")
+        self.assertEqual(depth["bids"], [{"price": 100.0, "qty": 500.0, "orders": 3.0}])
+        self.assertEqual(depth["asks"][0]["price"], 100.5)
+
+    def test_limits(self):
+        self.assertIsNone(validate_query({"mode": "extras", "symbol": "HUBC"}))
+        self.assertIsNone(validate_query({"mode": "filings", "symbol": "HUBC", "contains": "dividend"}))
+        self.assertIsNotNone(validate_query({"mode": "filings", "symbol": "HUBC", "contains": "<script>"}))
+        self.assertIsNotNone(validate_query({"mode": "depth", "symbol": "bad sym"}))
+
+
 if __name__ == "__main__":
     unittest.main()

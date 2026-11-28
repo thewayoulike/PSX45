@@ -107,3 +107,57 @@ export async function adjustmentEventsFor(symbol: string): Promise<AdjustmentEve
   if (!clean || isFundTicker(clean)) return [];
   try { return (await loadAdjustmentFactors())[clean] || []; } catch { return []; }
 }
+
+// ---------------------------------------------------------------- stock page extras
+
+export type PriceLimits = { date: string; upper: number; lower: number };
+export type RiskHaircut = { date: string; var: number | null; haircut: number | null };
+export type LongFinancialRow = { year: string; sales: string; totalIncome: string; profitAfterTax: string; eps: string };
+export type StockExtras = {
+  circuit: PriceLimits | null;
+  risk: { latest: RiskHaircut | null; series: RiskHaircut[] } | null;
+  financials: LongFinancialRow[];
+};
+export type FilingItem = { date: string; time?: string; title: string; category?: string; link?: string };
+export type DepthLevel = { price: number; qty: number; orders?: number };
+export type MarketDepth = { bids: DepthLevel[]; asks: DepthLevel[]; at: number };
+
+const cleanSymbol = (symbol: string) => symbol.toUpperCase().replace(/^PSX:/, '').trim();
+
+/** Price limits, risk haircut and yearly income figures since 2008 (kept 6 hours). */
+export async function fetchStockExtras(symbol: string): Promise<StockExtras | null> {
+  const clean = cleanSymbol(symbol);
+  if (!clean || isFundTicker(clean)) return null;
+  const key = `psx_stock_extras_v1:${clean}`;
+  const hit = readStore<StockExtras>(key, DAY / 4);
+  if (hit) return hit;
+  const json = await getJson(`/api/pypsx?mode=extras&symbol=${encodeURIComponent(clean)}`);
+  if (!json) return null;
+  const circuit = json.circuit as Partial<PriceLimits> | null;
+  const risk = json.risk as StockExtras['risk'] | null;
+  const out: StockExtras = {
+    circuit: circuit && circuit.upper && circuit.lower ? { date: String(circuit.date || ''), upper: Number(circuit.upper), lower: Number(circuit.lower) } : null,
+    risk: risk?.latest ? { latest: risk.latest, series: Array.isArray(risk.series) ? risk.series : [] } : null,
+    financials: Array.isArray(json.financials) ? json.financials as LongFinancialRow[] : [],
+  };
+  writeStore(key, out);
+  return out;
+}
+
+/** Search every PSX filing for one company since 2004. Empty words gives the latest filings. */
+export async function searchFilings(symbol: string, words: string): Promise<FilingItem[] | null> {
+  const clean = cleanSymbol(symbol);
+  if (!clean) return null;
+  const contains = words.trim().slice(0, 40);
+  const json = await getJson(`/api/pypsx?mode=filings&symbol=${encodeURIComponent(clean)}${contains ? `&contains=${encodeURIComponent(contains)}` : ''}`);
+  return Array.isArray(json?.items) ? json!.items as FilingItem[] : null;
+}
+
+/** Live best bids and asks. Not stored: the order book changes every second. */
+export async function fetchMarketDepth(symbol: string): Promise<MarketDepth | null> {
+  const clean = cleanSymbol(symbol);
+  if (!clean || isFundTicker(clean)) return null;
+  const json = await getJson(`/api/pypsx?mode=depth&symbol=${encodeURIComponent(clean)}`);
+  if (!json || !Array.isArray(json.bids) || !Array.isArray(json.asks)) return null;
+  return { bids: json.bids as DepthLevel[], asks: json.asks as DepthLevel[], at: Date.now() };
+}

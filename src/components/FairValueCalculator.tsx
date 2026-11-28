@@ -5,6 +5,7 @@ import { useFreemium } from './FreemiumContext';
 import { consumeDailyQuota } from '../utils/freemiumQuotas';
 import { calculateFairValue, compareEstimate, validTicker, type Calculation, type InputField } from '../utils/fairValue';
 import { useFairValueResearch, type ResearchCacheSetter } from './useFairValueResearch';
+import { EpsHistoryHint } from './EpsHistoryHint';
 
 interface FairValueCalculatorProps {
   cache: Record<string, any>;
@@ -94,6 +95,7 @@ export const FairValueCalculator: React.FC<FairValueCalculatorProps> = ({ cache,
           {input('eps', 'EPS (PKR per share)', 'Use annual or trailing 12-month earnings. Auto-filled period is unverified.')}
           {input('bookValue', 'Book value (PKR per share)', 'Use equity attributable to ordinary shareholders per share.')}
         </div>
+        <EpsHistoryHint ticker={ticker} onUse={state.edit} />
       </Card>
 
       <section aria-label="Valuation estimates" className="grid grid-cols-1 lg:grid-cols-3 gap-4">

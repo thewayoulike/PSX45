@@ -1331,3 +1331,185 @@ def get_adjustment_factors(since: str = "2000-01-01") -> dict[str, Any]:
         return {"error": "adjustment factors unavailable", "errors": errors}
     factors = {s: [[d, f] for d, f in sorted(days.items())] for s, days in sorted(events.items())}
     return {"factors": factors, "errors": errors, "columns": columns, "since": since, "source": "pypsx"}
+
+
+# ---------------------------------------------------------------- stock page extras
+# Official exchange data for one stock page: price limits, risk haircut, long-run
+# income figures, a searchable filings archive and the live order book. pyPSX does
+# not document most of these column names, so each is found by keyword and the
+# raw column list is returned for checking.
+
+
+def _blank(value: Any) -> bool:
+    return value is None or str(value).strip() in ("", "nan", "NaN", "None", "NaT", "-")
+
+
+def _find_col(columns: list[Any], *groups: tuple[str, ...], avoid: tuple[str, ...] = ()) -> Any:
+    """First column whose lower-cased name contains every word of one group, groups tried in order."""
+    lower = [(str(c).lower(), c) for c in columns]
+    for words in groups:
+        for name, col in lower:
+            if all(w in name for w in words) and not any(a in name for a in avoid):
+                return col
+    return None
+
+
+def _table(df) -> tuple[list[dict[str, Any]], list[str]]:
+    if df is None or getattr(df, "empty", True):
+        return [], []
+    reset = df.reset_index()
+    return reset.to_dict(orient="records"), [str(c) for c in reset.columns]
+
+
+def circuit_limits_from(df) -> dict[str, Any] | None:
+    rows, cols = _table(df)
+    if not rows:
+        return None
+    date_col = _find_col(cols, ("date",), ("day",))
+    upper_col = _find_col(cols, ("upper",), ("max",), ("high",), avoid=("date",))
+    lower_col = _find_col(cols, ("lower",), ("min",), ("low",), avoid=("date",))
+    if upper_col is None or lower_col is None:
+        return {"columns": cols}
+    best = None
+    for row in rows:
+        upper, lower = _number(row.get(upper_col)), _number(row.get(lower_col))
+        if upper is None or lower is None or upper <= 0:
+            continue
+        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
+        if best is None or day >= best["date"]:
+            best = {"date": day, "upper": upper, "lower": lower}
+    return {**best, "columns": cols} if best else {"columns": cols}
+
+
+def _as_percent(value: float | None) -> float | None:
+    # Some feeds give 0.25 for 25%. Always return percent.
+    if value is None:
+        return None
+    return round(value * 100 if 0 < value <= 1 else value, 2)
+
+
+def var_haircut_from(df) -> dict[str, Any] | None:
+    rows, cols = _table(df)
+    if not rows:
+        return None
+    date_col = _find_col(cols, ("date",), ("day",))
+    var_col = _find_col(cols, ("var",), avoid=("date", "variable"))
+    cut_col = _find_col(cols, ("haircut",), ("hair",))
+    series = []
+    for row in rows:
+        var = _number(row.get(var_col)) if var_col is not None else None
+        cut = _number(row.get(cut_col)) if cut_col is not None else None
+        if var is None and cut is None:
+            continue
+        day = _iso_date(row.get(date_col)) if date_col is not None else "-"
+        series.append({"date": day, "var": _as_percent(var), "haircut": _as_percent(cut)})
+    series.sort(key=lambda r: r["date"])
+    return {"latest": series[-1] if series else None, "series": series[-30:], "columns": cols}
+
+
+def long_financials_from(df) -> list[dict[str, str]]:
+    """Every year the archive has (from 2008), newest first: sales, total income, profit after tax, EPS."""
+    return pypsx_statements(df, years=40)["annual"]["financials"]
+
+
+def get_stock_extras(symbol: str) -> dict[str, Any]:
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    out: dict[str, Any] = {"symbol": clean, "source": "pypsx", "errors": {}}
+    calls = {
+        "circuit": lambda: circuit_limits_from(pypsx.get_circuit_limits(clean)),
+        "risk": lambda: var_haircut_from(pypsx.get_var_haircuts(clean)),
+        "financials": lambda: long_financials_from(pypsx.get_fundamentals(clean)),
+    }
+    for name, call in calls.items():
+        try:
+            out[name] = call()
+        except Exception as exc:
+            out[name] = None
+            out["errors"][name] = str(exc)[:200]
+    if all(out[k] in (None, []) for k in calls) and out["errors"]:
+        return {"error": "stock extras unavailable", "errors": out["errors"]}
+    return out
+
+
+def announcement_rows(df, limit: int = 60) -> tuple[list[dict[str, str]], list[str]]:
+    rows, cols = _table(df)
+    if not rows:
+        return [], cols
+    date_col = _find_col(cols, ("date",), ("announced",), ("time",))
+    title_col = _find_col(cols, ("title",), ("subject",), ("headline",), ("description",), ("text",), avoid=("date",))
+    link_col = _find_col(cols, ("pdf",), ("url",), ("link",), ("href",))
+    kind_col = _find_col(cols, ("category",), ("section",), ("type",), ("kind",), avoid=("date",))
+    time_col = _find_col(cols, ("time",), avoid=("date", "stamp"))
+    out = []
+    for row in rows:
+        title = "" if title_col is None or _blank(row.get(title_col)) else str(row.get(title_col)).strip()
+        if not title:
+            continue
+        raw_date = row.get(date_col) if date_col is not None else None
+        stamp = "" if _blank(raw_date) else str(raw_date)
+        item: dict[str, str] = {"date": _iso_date(raw_date) if stamp else "-", "title": title[:400]}
+        if time_col is not None and time_col != date_col and not _blank(row.get(time_col)):
+            item["time"] = str(row.get(time_col)).strip()[:5]
+        elif len(stamp) >= 16 and stamp[10] in " T" and stamp[11:16] != "00:00":
+            item["time"] = stamp[11:16]
+        if kind_col is not None and not _blank(row.get(kind_col)):
+            item["category"] = str(row.get(kind_col)).strip()[:60]
+        link = "" if link_col is None or _blank(row.get(link_col)) else str(row.get(link_col)).strip()
+        if link.startswith(("http://", "https://")):
+            item["link"] = link
+        out.append(item)
+    out.sort(key=lambda r: (r["date"], r.get("time", "")), reverse=True)
+    return out[:limit], cols
+
+
+def get_announcements_payload(symbol: str, contains: str = "") -> dict[str, Any]:
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+    except Exception as exc:
+        return {"error": str(exc)}
+    words = (contains or "").strip()
+    kwargs: dict[str, Any] = {"max_rows": 60}
+    if words:
+        kwargs["contains"] = words
+        kwargs["start"] = "2004-01-01"
+    try:
+        df = pypsx.get_announcements(clean, **kwargs)
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    items, cols = announcement_rows(df)
+    return {"symbol": clean, "contains": words, "items": items, "columns": cols, "source": "pypsx"}
+
+
+def _depth_side(levels: Any, limit: int = 10) -> list[dict[str, float]]:
+    out = []
+    for level in list(levels or [])[:limit]:
+        if not isinstance(level, dict):
+            level = {k: getattr(level, k, None) for k in ("price", "qty", "quantity", "orders")}
+        price = _number(level.get("price"))
+        qty = _number(level.get("qty") if level.get("qty") is not None else level.get("quantity"))
+        if price is None or qty is None or price <= 0:
+            continue
+        orders = _number(level.get("orders"))
+        out.append({"price": price, "qty": qty, **({"orders": orders} if orders is not None else {})})
+    return out
+
+
+def get_market_depth_payload(symbol: str) -> dict[str, Any]:
+    clean = str(symbol or "").upper().replace("PSX:", "").strip()
+    try:
+        pypsx = _pypsx_archive()
+        depth = pypsx.get_market_depth(clean) or {}
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+    return {
+        "symbol": clean,
+        "bids": _depth_side(depth.get("bids")),
+        "asks": _depth_side(depth.get("asks")),
+        "keys": [str(k) for k in depth.keys()],
+        "source": "pypsx",
+    }

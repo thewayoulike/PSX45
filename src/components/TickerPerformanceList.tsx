@@ -41,6 +41,9 @@ import { exportToCSV } from '../utils/export';
 import { fetchCompanyFundamentals, fetchCompanyInfo, FundamentalsData, CompanyInfoData } from '../services/financials';
 import { CompanyInfoPanel } from './CompanyInfoPanel';
 import { StockFinancialsPanel } from './StockFinancialsPanel';
+import { StockTradingPanel } from './StockTradingPanel';
+import { LongFinancialsCard } from './LongFinancialsCard';
+import { FilingsSearch } from './FilingsSearch';
 import { withRealPeriods } from '../utils/periodNames';
 import { InsiderTrades } from './InsiderTrades';
 import { panelKeys, readPanel, savePanel } from '../services/panelCache';
@@ -931,9 +934,10 @@ export const TickerPerformanceList: React.FC<TickerPerformanceListProps> = ({
                         formatCurrency={formatCurrency}
                     />
                 )}
+                {detailTab === 'financials' && <LongFinancialsCard symbol={selectedTicker} />}
 
                 {detailTab === 'chart' && (
-                    <div className="mt-2 flex flex-col gap-3"><HeadlineMoodCard symbol={selectedTicker} /><TimeframeAgreementCard symbol={selectedTicker} /><StockChart symbol={selectedTicker} /></div>
+                    <div className="mt-2 flex flex-col gap-3"><HeadlineMoodCard symbol={selectedTicker} /><TimeframeAgreementCard symbol={selectedTicker} /><StockChart symbol={selectedTicker} /><StockTradingPanel symbol={selectedTicker} price={selectedTicker && currentPrices[selectedTicker] > 0 ? currentPrices[selectedTicker] : 0} /></div>
                 )}
 
                 {detailTab === 'insiders' && (
@@ -941,11 +945,12 @@ export const TickerPerformanceList: React.FC<TickerPerformanceListProps> = ({
                 )}
 
                 {detailTab === 'announcements' && (
-                    <div className="mt-2">
+                    <div className="mt-2 space-y-4">
                       <StockAnnouncements
                         ticker={selectedTicker}
                         onRecord={onRecordCorporateAction && selectedTicker ? (kind, bonusPercent) => onRecordCorporateAction(selectedTicker, kind, bonusPercent) : undefined}
                       />
+                      <FilingsSearch symbol={selectedTicker} />
                     </div>
                 )}
             </div>

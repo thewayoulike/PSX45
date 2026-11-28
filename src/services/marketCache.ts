@@ -24,10 +24,11 @@ export function marketCacheLifetime(url: string) {
   if (!/^\/api\/(?:proxy|pypsx)\?/.test(url)) return 0;
   const q = new URL(url, 'https://market.invalid').searchParams;
   if (q.has('force')) return 0;
-  if (['indices', 'actions', 'calendar', 'resolve', 'adjustments'].includes(q.get('mode') || '')) return 6 * 60 * 60 * 1000;
+  if (['indices', 'actions', 'calendar', 'resolve', 'adjustments', 'extras'].includes(q.get('mode') || '')) return 6 * 60 * 60 * 1000;
   if (['dividends', 'company'].includes(q.get('mode') || '')) return 5 * 60 * 1000;
   if (q.has('ohlc') || q.has('analysis') || q.get('mode') === 'history') return 5 * 60 * 1000;
-  return q.get('mode')?.startsWith('quote') ? 15000 : 60000;
+  if (q.get('mode') === 'filings') return 30 * 60 * 1000;
+  return q.get('mode')?.startsWith('quote') || q.get('mode') === 'depth' ? 15000 : 60000;
 }
 export async function cachedMarketFetch(url: string, request: () => Promise<Response>): Promise<Response> {
   const ttl = marketCacheLifetime(url);
