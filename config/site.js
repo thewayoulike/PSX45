@@ -15,7 +15,7 @@ export const GOOGLE_ADS_SIGNUP_DESTINATION = 'AW-18531621415/7mBxCOjz3KkdEKe0yIR
 /** Existing Markets page-visit action, verified against Google Ads Tag Assistant. */
 export const GOOGLE_ADS_MARKETS_DESTINATION = 'AW-18531621415/54CaCO7gi6YdEKe0yIRF';
 export const PUBLIC_LINKS = [
-  ['How it works', '/how-it-works'], ['Video guide', '/how-to-use'], ['Guides', '/guides'], ['Markets', '/markets'], ['Tools', '/tools'], ['About', '/about'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Contact', '/contact'],
+  ['How it works', '/how-it-works'], ['Video guide', '/how-to-use'], ['Guides', '/guides'], ['Markets', '/markets'], ['Tools', '/tools'], ['About', '/about'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Corrections', '/corrections'], ['Contact', '/contact'],
 ];
 export const HOME_FAQS = [
   ['What can I track?', 'Track Pakistan Stock Exchange shares and mutual funds, including holdings, dividends, cash movements and trade history. Charts and research tools help you explore the market.'],

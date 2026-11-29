@@ -1,5 +1,5 @@
 // Public guide and SEO pages: not part of the app, never served from the app shell.
-export const PUBLIC_PAGE = /^\/(about|privacy|terms|contact|guides|how-to-use|how-it-works|markets|tools|prototypes)(\/|\.html$|$)/;
+export const PUBLIC_PAGE = /^\/(about|privacy|terms|contact|corrections|guides|how-to-use|how-it-works|markets|tools|prototypes)(\/|\.html$|$)/;
 const isAppWindow = tab => { try { return !PUBLIC_PAGE.test(new URL(tab.url).pathname); } catch { return true; } };
 
 /** Do not replace a worker underneath another tab, including older tabs without an update protocol. */

@@ -25,3 +25,4 @@ PSX Tracker helps individual investors in Pakistan keep a personal ledger of PSX
 - Market news: https://www.psx-tracker.com/markets/news
 - Companies and funds: https://www.psx-tracker.com/markets
 - About: https://www.psx-tracker.com/about
+- Corrections: https://www.psx-tracker.com/corrections
