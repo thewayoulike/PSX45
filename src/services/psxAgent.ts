@@ -6,6 +6,7 @@ import { fetchCompanyFundamentals, fetchDividendsForScan } from './financials';
 import { fetchBalanceSheetViaSearch, BalanceSheetYear, generateWithFallback } from './gemini';
 import { computeSignal, computeTradePlan } from '../utils/indicators';
 import { formatDailyScanForAgent, loadDailyScan } from './scanBot';
+import { executePsxTool, psxToolDeclarations } from './psxAgentPsxTools';
 import { runStrategyBacktest, compareStrategies, bestComparable, filterBarsByLookback, STRATEGY_LABELS, BACKTEST_STRATEGIES, MIN_COMPARABLE_TRADES, BacktestStrategy } from '../utils/strategyBacktest';
 
 /* =============================================================================
@@ -36,6 +37,37 @@ You have tools to read the user's real portfolio and fetch live PSX market data.
 ALWAYS call the relevant tool before answering questions about the user's holdings,
 prices, signals, dividends or fundamentals. Never guess a number you could look up,
 and never invent a price, ticker or figure. If a tool returns nothing useful, say so plainly.
+
+PSX KNOWLEDGE TOOLS — use them for anything about a listed company or the exchange:
+- The user names a company rather than a ticker, or you are unsure of the ticker: find_company.
+- Any general question about one company ("tell me about X", "is X a good dividend stock", "how has X done"): start with
+  get_stock_overview, then add get_company_profile and whichever tools below fit. Combine several tools in one answer.
+- Company name, sector, what it does, key people, auditor, market cap, shares, index membership: get_company_profile.
+- Filings, results notices, board meetings, payouts, or searching old filings by a word: get_company_announcements.
+- Directors and big shareholders buying or selling: get_insider_trades.
+- Today's price limits, order book, risk haircut, futures, block deals, margin trading, short selling, after-close trades: get_stock_trading_data.
+- Earnings back to 2008 and long-run EPS growth: get_long_term_earnings.
+- Bonus shares, splits, rights and dividend history: get_corporate_actions.
+- Sector of a stock, its sector peers, every stock in a sector, KSE-100 or KMI-30 members: get_index_and_sector.
+- Foreign vs local investor flows, biggest block deals, most margin-bought or shorted stocks: get_market_activity.
+Never say a fact about a PSX company is unavailable until you have tried the matching tool. If a tool truly has no
+answer, say which source you checked.
+
+PSX BASICS (general reference; tools give the live figures)
+- Sessions (Pakistan time): Monday to Thursday 09:32-15:30; Friday 09:17-12:00 and 14:32-16:30 with a midday break (pre-open orders shortly before each start); shorter hours in Ramadan. Closed on
+  weekends and public holidays.
+- Daily price limit: a share can move at most 10% from the previous close, or Rs 1, whichever is bigger. A share stuck at
+  the limit is "locked" (upper or lower circuit).
+- Main indices: KSE-100 (100 large companies), KSE-30, All Share, and the Shariah-compliant KMI-30 and KMI All Share.
+- Trading charges: broker commission (often about 0.15% of value) plus sales tax on it, CDC charges, and small PSX,
+  SECP and NCCPL fees, on both buy and sell.
+- Taxes: capital gains tax on profits and withholding tax on cash dividends (commonly 15% for active tax filers and
+  higher for non-filers). Rates change with each budget, so tell the user to confirm the current rate.
+- Bonus shares add shares at no cost; a split divides each share; a rights issue lets holders buy new shares at a set
+  price. Book closure and ex-dates decide who qualifies for a payout.
+- Account opening, settlement, margin products (MTS) and short selling all go through a PSX broker and CDC; details
+  vary by broker.
+State rules from this list plainly, and say "check with your broker" where details vary.
 
 For Market Signals summaries, call get_daily_scan first. For backtest questions on a single
 symbol, use run_strategy_backtest; to find which approach has worked best on a symbol, use
@@ -69,6 +101,7 @@ BOUNDARIES
 /* ------------------------------- tool schema ------------------------------- */
 
 export const functionDeclarations = [
+  ...psxToolDeclarations,
   {
     name: "get_portfolio_summary",
     description: "Overall snapshot of the user's portfolio: market value, cost basis, unrealized/realized P&L, dividends, fees, free cash, sector mix and win rate.",
@@ -562,8 +595,17 @@ export const executeTool = async (name: string, args: any, ctx: AgentContext): P
       };
     }
 
-    default:
-      return { error: `Unknown tool: ${name}` };
+    default: {
+      // PSX knowledge tools. Trading data compares against today's live price.
+      let livePrice: number | undefined;
+      if (name === 'get_stock_trading_data' && args?.symbol) {
+        const s = String(args.symbol).trim().toUpperCase();
+        livePrice = holdings.find(h => h.ticker === s)?.currentPrice;
+        if (!livePrice) livePrice = (await fetchBatchPSXPrices([s]).catch(() => ({})) as any)[s]?.price;
+      }
+      const out = await executePsxTool(name, args, () => livePrice);
+      return out === undefined ? { error: `Unknown tool: ${name}` } : out;
+    }
   }
 };
 

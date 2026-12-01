@@ -41,6 +41,12 @@ export function parsePsxCompanyProfile(html: string): Pick<CompanyInfoData, 'bus
     if (label && value) equity.push({ label, value });
   }
 
+  // Company name and sector from the quote header, e.g. "Fauji Fertilizer Company Limited" / FERTILIZER.
+  const name = text(doc.querySelector('.quote__name'));
+  const sector = text(doc.querySelector('.quote__sector'));
+  if (sector) profile.unshift({ label: 'Sector', value: title(sector) });
+  if (name) profile.unshift({ label: 'Company', value: name });
+
   const fundamentals: CompanyFundamentalSection[] = [];
   if (profile.length) fundamentals.push({ category: 'Profile', items: profile });
   if (equity.length) fundamentals.push({ category: 'Equity Profile', items: equity });
@@ -51,7 +57,12 @@ export function parsePsxCompanyProfile(html: string): Pick<CompanyInfoData, 'bus
 export function companyInfoIsThin(info: CompanyInfoData | null): boolean {
   if (!info) return true;
   const hasEquity = info.fundamentals?.some(s => s.category === 'Equity Profile' && s.items.length > 0);
-  return !info.businessDescription || !hasEquity;
+  return !info.businessDescription || !hasEquity || !companyName(info);
+}
+
+/** The company's full name, when known. */
+export function companyName(info: CompanyInfoData | null): string {
+  return info?.fundamentals?.flatMap(s => s.items).find(i => i.label === 'Company')?.value || '';
 }
 
 /** Fill gaps in the server's company answer from the PSX page, keeping anything the server already had. */
@@ -67,7 +78,10 @@ export function mergeCompanyProfile(
     const have = sections.get(section.category);
     if (!have) { sections.set(section.category, section); continue; }
     for (const item of section.items) {
-      if (!have.items.some(i => i.label.toLowerCase() === item.label.toLowerCase() && i.value === item.value)) have.items.push(item);
+      // One value per single-value label (Company, Sector, Address...); people roles may repeat.
+      const same = have.items.find(i => i.label.toLowerCase() === item.label.toLowerCase());
+      if (same && (same.value === item.value || ['company', 'sector'].includes(item.label.toLowerCase()))) continue;
+      if (item.label === 'Company') have.items.unshift(item); else have.items.push(item);
     }
   }
   return {

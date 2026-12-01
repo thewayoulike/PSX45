@@ -216,3 +216,10 @@ export const getSector = (ticker: string): string => {
   const t = ticker.toUpperCase();
   return OFFICIAL[t] || SECTOR_MAP[t] || 'Other / Misc';
 };
+
+/** Every stock in a sector (official list first, then the built-in list). */
+export function stocksInSector(sector: string): string[] {
+  const want = squash(sector);
+  const all: Record<string, string> = { ...SECTOR_MAP, ...OFFICIAL };
+  return Object.entries(all).filter(([, s]) => squash(s) === want).map(([t]) => t).sort();
+}

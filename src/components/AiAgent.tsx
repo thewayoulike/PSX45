@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Holding, PortfolioStats, RealizedTrade, Transaction } from '../types';
 import { runAgent, AgentMessage, SUGGESTED_PROMPTS } from '../services/psxAgent';
+import { PSX_TOOL_LABELS } from '../services/psxAgentPsxTools';
 import {
   Sparkles, Send, Loader2, Key, Trash2, Wrench, AlertCircle, User as UserIcon
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const TOOL_LABEL: Record<string, string> = {
   run_strategy_backtest: 'Strategy backtest',
   compare_strategies: 'Strategy comparison',
   get_news_mood: 'News mood',
+  ...PSX_TOOL_LABELS,
 };
 
 /** Minimal, safe markdown-ish renderer: **bold**, bullets, and paragraphs. */

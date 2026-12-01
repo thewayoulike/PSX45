@@ -4,7 +4,9 @@ import { parseIndexBars, prependArchiveBars } from './indexChart';
 import { SECTOR_CODE_MAP } from './sectors';
 import type { MutualFundRecord } from './mufapData';
 
-export type MarketStock = { symbol: string; name: string; sector: string; indices: string[]; price: number; change: number | null; marketCap: number | null; freeFloatCap: number | null; volume: number | null; high: number | null; low: number | null; previous: number | null };
+export type MarketStock = { symbol: string; name: string; sector: string; indices: string[]; price: number; change: number | null; marketCap: number | null; freeFloatCap: number | null; volume: number | null; high: number | null; low: number | null; previous: number | null;
+  /** From the PSX screener: trailing P/E, dividend yield %, 1-year change % and 30-day average volume. */
+  pe?: number | null; dividendYield?: number | null; changeYear?: number | null; avgVolume30?: number | null };
 export type MarketIndex = { symbol: string; price: number; change: number | null; points: number | null; high: number | null; low: number | null };
 export type CryptoQuote = { id: string; symbol: string; name: string; price: number; change: number | null; cap: number | null; volume: number | null; updatedAt: string | null };
 export type FundCatalog = { funds: MutualFundRecord[]; reportDate: string | null; updatedAt: string | null };
@@ -61,9 +63,11 @@ function tableRows(html: string) {
   });
 }
 export function parseMarketStocks(watchHtml: string, screenerHtml: string): MarketStock[] {
-  const caps = new Map<string, { cap: number | null; freeFloat: number | null }>();
+  const caps = new Map<string, { cap: number | null; freeFloat: number | null; pe: number | null; dividendYield: number | null; changeYear: number | null; avgVolume30: number | null }>();
   for (const { values: v } of tableRows(screenerHtml)) {
-    if (v.symbol) caps.set(v.symbol.trim(), { cap: positive(v.marketCap), freeFloat: positive(v.freeFloat) });
+    if (v.symbol) caps.set(v.symbol.trim(), { cap: positive(v.marketCap), freeFloat: positive(v.freeFloat),
+      // PSX shows 0.00 when a P/E or yield is not meaningful (losses, no payout).
+      pe: positive(v.peRatio), dividendYield: positive(v.dividendYield), changeYear: marketNumber(v.changeYear), avgVolume30: positive(v.volume30Avg) });
   }
   const stocks = new Map<string, MarketStock>();
   for (const { values: v, cells } of tableRows(watchHtml)) {
@@ -75,7 +79,8 @@ export function parseMarketStocks(watchHtml: string, screenerHtml: string): Mark
       sector: SECTOR_CODE_MAP[v.sector] || v.sector || 'Unclassified', indices: (v.listed || '').split(',').map(x => x.trim()).filter(Boolean),
       price, previous, change: previous ? (price / previous - 1) * 100 : marketNumber(v.percentChange),
       marketCap: c?.cap ?? null, freeFloatCap: c?.freeFloat ? c.freeFloat * price : null,
-      volume: marketNumber(v.volume), high: positive(v.high), low: positive(v.low) });
+      volume: marketNumber(v.volume), high: positive(v.high), low: positive(v.low),
+      ...(c ? { pe: c.pe, dividendYield: c.dividendYield, changeYear: c.changeYear, avgVolume30: c.avgVolume30 } : {}) });
   }
   return [...stocks.values()];
 }

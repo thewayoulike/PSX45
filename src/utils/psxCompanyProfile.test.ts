@@ -4,7 +4,7 @@ import { DOMParser } from 'linkedom';
 import { companyInfoIsThin, mergeCompanyProfile, parsePsxCompanyProfile } from './psxCompanyProfile';
 import { equitySnapshotFromSections } from './companyInfoParse';
 
-const html = `<html><body><div class="section" id="profile"><div class="company__profile"><h1 class="section__title">Company Profile</h1>
+const html = `<html><body><div class="quote__name">Fauji Fertilizer Company Limited</div><div class="quote__sector"><span>FERTILIZER</span></div><div class="section" id="profile"><div class="company__profile"><h1 class="section__title">Company Profile</h1>
 <div class="profile__items"><div class="profile__item profile__item--decription"><div class="item__head">BUSINESS DESCRIPTION</div><p>Makes   fertilizers.</p></div>
 <div class="profile__item profile__item--people"><div class="item__head">KEY PEOPLE</div><table class="tbl"><tbody><tr><td><strong>A Person</strong></td><td>CEO</td></tr><tr><td><strong>B Person</strong></td><td>Chairperson</td></tr></tbody></table></div></div>
 <div class="profile__items"><div class="profile__item"><div class="item__head">ADDRESS</div><p>156 The Mall, Rawalpindi</p><div class="item__head">WEBSITE</div><p> <a href="http://www.ffc.com.pk">www.ffc.com.pk</a></p></div>
@@ -19,6 +19,7 @@ describe('PSX company profile', () => {
     const page = parsePsxCompanyProfile(html);
     expect(page.businessDescription).toBe('Makes fertilizers.');
     expect(page.fundamentals[0].items).toEqual([
+      { label: 'Company', value: 'Fauji Fertilizer Company Limited' }, { label: 'Sector', value: 'Fertilizer' },
       { label: 'CEO', value: 'A Person' }, { label: 'Chairperson', value: 'B Person' },
       { label: 'Address', value: '156 The Mall, Rawalpindi' }, { label: 'Website', value: 'www.ffc.com.pk' },
       { label: 'Auditor', value: 'A.F.Ferguson & Co' }, { label: 'Fiscal Year End', value: 'December' },
@@ -33,7 +34,8 @@ describe('PSX company profile', () => {
     expect(companyInfoIsThin(server)).toBe(true);
     const merged = mergeCompanyProfile(server, parsePsxCompanyProfile(html), 'FFC')!;
     expect(merged.businessDescription).toBe('Makes fertilizers.');
-    expect(merged.fundamentals[0].items[0]).toEqual({ label: 'Sector', value: 'Fertilizer' });
+    expect(merged.fundamentals[0].items.slice(0, 2)).toEqual([{ label: 'Company', value: 'Fauji Fertilizer Company Limited' }, { label: 'Sector', value: 'Fertilizer' }]);
+    expect(merged.fundamentals[0].items.filter(i => i.label === 'Sector')).toHaveLength(1);
     expect(merged.fundamentals.map(s => s.category)).toEqual(['Profile', 'Equity Profile']);
     expect(merged.dividendHistory).toHaveLength(1);
     expect(companyInfoIsThin(merged)).toBe(false);
