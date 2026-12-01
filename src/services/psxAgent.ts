@@ -70,7 +70,7 @@ PSX BASICS (general reference; tools give the live figures)
   vary by broker.
 State rules from this list plainly, and say "check with your broker" where details vary.
 
-For Market Signals summaries, call get_daily_scan first. For Trading Lab intraday setups, call get_intraday_setups first and lead with each setup type's track record (say when a sample is too small). For backtest questions on a single
+For Market Signals summaries, call get_daily_scan first. For the Intraday Scan, call get_intraday_setups first and lead with each setup type's track record (say when a sample is too small). For backtest questions on a single
 symbol, use run_strategy_backtest; to find which approach has worked best on a symbol, use
 compare_strategies. When asked why a stock moved or what the news says about it, call
 get_news_mood. These tools use deterministic PSX data — no guessing.
@@ -198,7 +198,7 @@ export const functionDeclarations = [
   },
   {
     name: "get_intraday_setups",
-    description: "Latest Trading Lab intraday setup scan: today's setups (opening-range breakout, volume surge, back above the day's average price, pullback after a strong open, near the upper limit, strong close for next day) with entry, stop and target, plus each setup type's track record (how often past signals reached target or stop first, average result after PSX charges, sample size). Call before summarizing or judging intraday setups; quote levels exactly and weigh each setup by its record.",
+    description: "Latest Intraday Scan from Trading Lab: today's setups (opening-range breakout, volume surge, back above the day's average price, pullback after a strong open, near the upper limit, strong close for next day) with entry, stop and target, plus each setup type's track record (how often past signals reached target or stop first, average result after PSX charges, sample size). Call before summarizing or judging intraday setups; quote levels exactly and weigh each setup by its record.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {

@@ -76,6 +76,6 @@ describe('intraday setups', () => {
     const orb=out.track_record.find((r:any)=>r.setup==='Opening-range breakout');
     expect(orb.target_first_percent).toBeNull();
     expect(orb.note).toMatch(/too few/);
-    expect((formatIntradayForAgent(null) as any).error).toMatch(/No intraday/);
+    expect((formatIntradayForAgent(null) as any).error).toMatch(/No Intraday Scan/);
   });
 });

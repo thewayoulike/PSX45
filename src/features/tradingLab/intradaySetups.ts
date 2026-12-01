@@ -310,7 +310,7 @@ export function loadIntradaySummary():IntradaySummary|null{
 const pct=(a:number,b:number)=>b?Math.round(a/b*1000)/10:null;
 /** What the assistant reads: setups with levels and each setup type's own track record. */
 export function formatIntradayForAgent(s:IntradaySummary|null){
-  if(!s)return {error:'No intraday setup scan saved yet. Ask the user to run an intraday scan in Trading Lab → Scanner.'};
+  if(!s)return {error:'No Intraday Scan saved yet. Ask the user to run an intraday scan in Trading Lab → Scanner.'};
   const record=s.record.map(r=>({setup:SETUP_INFO[r.kind].name,signals:r.signals,
     [r.kind==='near_limit'?'reached_upper_limit_percent':'target_first_percent']:r.signals>=MIN_SIGNALS?pct(r.target,r.signals):null,
     stop_first_percent:r.kind==='near_limit'?undefined:r.signals>=MIN_SIGNALS?pct(r.stop,r.signals):null,
