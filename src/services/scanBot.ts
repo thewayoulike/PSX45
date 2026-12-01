@@ -40,6 +40,19 @@ export interface DailyScanHit {
   backtestWinRate?: number;
   backtestTrades?: number;
   backtestAvgReturnPct?: number;
+  /** The same trade plan the scan screen shows (entry range, risk and reward per take profit). */
+  entryLow?: number;
+  entryHigh?: number;
+  riskPct?: number;
+  rewardPct?: number[];
+  sma20?: number;
+  sma50?: number;
+  /** Technical rating and its vote counts (multi-indicator scan). */
+  rating?: string;
+  buys?: number;
+  neutrals?: number;
+  sells?: number;
+  available?: number;
 }
 
 export interface DailyScanSnapshot {
@@ -289,34 +302,78 @@ export const runDailyScan = async (opts: RunDailyScanOpts): Promise<DailyScanSna
 };
 
 /** Compact summary for PSX Assistant tool responses. */
+const round = (n: number | undefined | null, d = 2) => n == null || !Number.isFinite(n) ? undefined : Math.round(n * 10 ** d) / 10 ** d;
+
+/** Plain-words cautions worked out from the numbers, so the assistant flags real risks rather than guessing. */
+export function scanRiskFlags(h: DailyScanHit): string[] {
+  const flags: string[] = [];
+  const price = h.current;
+  if (h.rsi >= 70) flags.push(`RSI ${h.rsi.toFixed(1)} is overbought (70+): a pullback is common after a run like this`);
+  else if (h.rsi <= 30) flags.push(`RSI ${h.rsi.toFixed(1)} is oversold (30 or below): can bounce, but the trend is still down`);
+  if (h.resistance && price > 0) {
+    const gap = (h.resistance - price) / price * 100;
+    if (gap >= 0 && gap < 2) flags.push(`Only ${gap.toFixed(1)}% below resistance (${h.resistance.toFixed(2)}): it needs to break that level to reach the targets`);
+    else if (gap < 0) flags.push(`Already above the 20-session high (${h.resistance.toFixed(2)}): a breakout, but extended`);
+  }
+  const tp1 = h.targets?.[0] ?? h.target;
+  if (tp1 && h.resistance && tp1 > h.resistance && price < h.resistance) flags.push(`Take profit 1 (${tp1.toFixed(2)}) sits above resistance (${h.resistance.toFixed(2)})`);
+  if (h.riskPct != null && h.riskPct > 6) flags.push(`Wide stop: ${h.riskPct.toFixed(1)}% below the price, so size the position smaller`);
+  if (h.sma50 && price < h.sma50) flags.push(`Price is below its 50-day average (${h.sma50.toFixed(2)}): the longer trend is not up yet`);
+  if (h.changePct >= 7) flags.push(`Up ${h.changePct.toFixed(1)}% today, close to the 10% daily limit: chasing a big day is risky`);
+  if (h.volume > 0 && h.volume < 100_000) flags.push(`Thin trading (${h.volume.toLocaleString('en-US')} shares today): orders may fill at worse prices`);
+  return flags;
+}
+
 export const formatDailyScanForAgent = (snap: DailyScanSnapshot | null): Record<string, unknown> => {
   if (!snap) return { note: 'No market scan has been run yet. Ask the user to open Market Signals and run a scan first.' };
+  const verdicts: Record<string, number> = {};
+  for (const h of snap.hits) { const v = h.rating || h.verdict; verdicts[v] = (verdicts[v] || 0) + 1; }
+  const avgChange = snap.hits.length ? snap.hits.reduce((s, h) => s + h.changePct, 0) / snap.hits.length : 0;
   return {
     scanned_at: new Date(snap.scannedAt).toISOString(),
     universe: snap.universe,
     mode: snap.mode,
     total_scanned: snap.totalScanned,
     hits_count: snap.hits.length,
+    overview: {
+      ratings_count: verdicts,
+      average_change_today_percent: round(avgChange),
+      overbought_count: snap.hits.filter(h => h.rsi >= 70).length,
+    },
     aggregate_backtest_1y: snap.aggBacktest || null,
+    presentation_guide: 'For each name give: rating and score, price and today\'s change, entry range, stop loss (stop_loss_pkr, never support), take profits TP1-TP3 with gain % and reward-to-risk, support and resistance, one line on why, and its risk_flags. Use stop_loss_pkr and take_profits exactly as given.',
     disclaimer: SCAN_DISCLAIMER,
-    hits: snap.hits.slice(0, 25).map((h) => ({
-      symbol: h.symbol,
-      price_pkr: h.current,
-      plan_reference_close_pkr: h.referencePrice,
-      daily_candle_date: h.candleDate,
-      rating_model: h.model || 'legacy / RSI strategy',
-      change_percent: Math.round(h.changePct * 100) / 100,
-      verdict: h.verdict,
-      rsi14: Math.round(h.rsi * 10) / 10,
-      score: Math.round(h.score * 100) / 100,
-      stop_pkr: h.stop,
-      target_pkr: h.target,
-      take_profit_levels_pkr: h.targets,
-      support_pkr: h.support,
-      resistance_pkr: h.resistance,
-      backtest_1y_win_rate_percent: h.backtestWinRate,
-      backtest_1y_trades: h.backtestTrades,
-    })),
+    hits: snap.hits.slice(0, 25).map((h) => {
+      const targets = h.targets?.length ? h.targets : h.target ? [h.target] : [];
+      const riskPct = h.riskPct ?? (h.stop && h.current > 0 ? (h.current - h.stop) / h.current * 100 : undefined);
+      return {
+        symbol: h.symbol,
+        rating: h.rating || h.verdict,
+        score: round(h.score),
+        votes: h.buys != null ? { buy: h.buys, neutral: h.neutrals, sell: h.sells, available: h.available } : undefined,
+        price_pkr: h.current,
+        change_today_percent: round(h.changePct),
+        volume: h.volume,
+        plan_reference_close_pkr: h.referencePrice,
+        daily_candle_date: h.candleDate,
+        rating_model: h.model || 'legacy / RSI strategy',
+        rsi14: round(h.rsi, 1),
+        sma20_pkr: round(h.sma20),
+        sma50_pkr: round(h.sma50),
+        entry_range_pkr: h.entryLow != null && h.entryHigh != null ? [round(h.entryLow), round(h.entryHigh)] : undefined,
+        stop_loss_pkr: round(h.stop),
+        stop_loss_percent: riskPct == null ? undefined : round(-Math.abs(riskPct)),
+        take_profits: targets.map((t, i) => {
+          const gain = h.rewardPct?.[i] ?? (h.current > 0 ? (t - h.current) / h.current * 100 : undefined);
+          return { level: `TP${i + 1}`, price_pkr: round(t), gain_percent: round(gain), reward_to_risk: gain != null && riskPct ? round(gain / Math.abs(riskPct), 1) : undefined };
+        }),
+        support_pkr: round(h.support),
+        resistance_pkr: round(h.resistance),
+        risk_flags: scanRiskFlags(h),
+        backtest_1y_win_rate_percent: h.backtestWinRate,
+        backtest_1y_trades: h.backtestTrades,
+      };
+    }),
     note: snap.hits.length > 25 ? `Showing top 25 of ${snap.hits.length} hits.` : undefined,
   };
 };

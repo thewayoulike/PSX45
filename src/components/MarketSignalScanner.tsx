@@ -474,12 +474,24 @@ export const MarketSignalScanner: React.FC<{
       score: r.summary.score,
       referencePrice: r.technical?.summary.lastPrice,
       candleDate: r.technical?.candleDate || undefined,
-      targets: r.plan?.targets,
+      // The plan shown on screen: the 26-signal scan's own plan when there is one.
+      targets: (r.technical?.plan ?? r.plan)?.targets,
       model: r.technical ? 'technical-26' : undefined,
-      stop: r.plan?.stop,
-      target: r.plan?.targets[0],
-      support: r.plan?.support,
-      resistance: r.plan?.resistance,
+      stop: (r.technical?.plan ?? r.plan)?.stop,
+      target: (r.technical?.plan ?? r.plan)?.targets[0],
+      support: (r.technical?.plan ?? r.plan)?.support,
+      resistance: (r.technical?.plan ?? r.plan)?.resistance,
+      entryLow: (r.technical?.plan ?? r.plan)?.entryLow,
+      entryHigh: (r.technical?.plan ?? r.plan)?.entryHigh,
+      riskPct: (r.technical?.plan ?? r.plan)?.riskPct,
+      rewardPct: (r.technical?.plan ?? r.plan)?.rewardPct,
+      sma20: r.summary.sma20,
+      sma50: r.summary.sma50,
+      rating: r.technical?.rating,
+      buys: r.technical?.summary.buys ?? r.summary.buys,
+      neutrals: r.technical?.summary.neutrals ?? r.summary.neutrals,
+      sells: r.technical?.summary.sells ?? r.summary.sells,
+      available: r.technical?.available,
       backtestWinRate: r.backtest && r.backtest.trades > 0 ? r.backtest.winRate : undefined,
       backtestTrades: r.backtest && r.backtest.trades > 0 ? r.backtest.trades : undefined,
       backtestAvgReturnPct: r.backtest && r.backtest.trades > 0 ? r.backtest.avgReturnPct : undefined,
@@ -719,7 +731,7 @@ export const MarketSignalScanner: React.FC<{
   };
 
   const assistantPrompt = scannedAt
-    ? `Summarize my latest Market Signals scan (${universe}${symbolMode ? `: ${singleSymbol.toUpperCase()}` : ''}, ${rsiMode ? 'RSI oversold' : 'multi-indicator'}). Highlight the strongest 3–5 names, note support/resistance, and flag risks. Use get_daily_scan for the data.`
+    ? `Summarize my latest Market Signals scan (${universe}${symbolMode ? `: ${singleSymbol.toUpperCase()}` : ''}, ${rsiMode ? 'RSI oversold' : 'multi-indicator'}) using get_daily_scan. Start with a 2-line market overview (how many Buy/Sell ratings, average move today, how many are overbought). Then for the strongest 3–5 names give a short trade card: rating and score, price and today's change, entry range, stop loss (SL) with %, take profits TP1, TP2 and TP3 with % gain and reward-to-risk, support and resistance, one line on why it ranks high, and its risk flags. Use the stop loss and take-profit levels exactly as the scan gives them. Finish with a compact table (Symbol, Price, Entry, SL, TP1, TP2, TP3, RSI, Rating) and the main risks to watch.`
     : 'Summarize what a Market Signals scan would show — I have not run one yet.';
 
   // Every visible result, with entry, stop loss (SL) and take profits (TP1-TP3), tab-separated for spreadsheets.

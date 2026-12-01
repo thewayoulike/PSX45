@@ -159,7 +159,7 @@ export const functionDeclarations = [
   },
   {
     name: "get_daily_scan",
-    description: "Latest Market Signals scan results: multi-indicator or RSI-oversold hits (indexes, watchlist, top volume, or a single ticker), including support/resistance. Reads the user's last persisted scan. Call before summarizing scan hits.",
+    description: "Latest Market Signals scan results: multi-indicator or RSI-oversold hits (indexes, watchlist, top volume, or a single ticker). Each hit has the rating, entry range, stop loss, take profits TP1-TP3 with gain % and reward-to-risk, support/resistance, RSI, moving averages and pre-computed risk_flags. Reads the user's last persisted scan. Call before summarizing scan hits, and quote its stop loss and take-profit levels exactly.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {
