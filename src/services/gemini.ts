@@ -37,7 +37,7 @@ const parseRetryMs = (msg: string): number | null => {
   return m ? Math.ceil(parseFloat(m[1]) * 1000) : null;
 };
 
-type ErrKind = 'auth' | 'permanent' | 'ratelimit' | 'other';
+type ErrKind = 'auth' | 'billing' | 'permanent' | 'ratelimit' | 'other';
 interface ErrInfo { kind: ErrKind; retryMs?: number | null; }
 
 // Classify a failed generateContent call so we know how to react.
@@ -51,6 +51,11 @@ const classifyError = (err: any): ErrInfo => {
       low.includes('api key') || low.includes('api_key') ||
       low.includes('permission denied') || low.includes('unauthenticated')) {
     return { kind: 'auth' };
+  }
+
+  // Prepaid credits used up or billing off: no model will work until the account is topped up.
+  if (code === 402 || low.includes('"code":402') || low.includes('prepayment') || low.includes('credits are depleted') || low.includes('billing account')) {
+    return { kind: 'billing' };
   }
 
   // Quota / rate limit.
@@ -130,6 +135,9 @@ const discoverModels = async (ai: GoogleGenAI): Promise<string[]> => {
   return discoveredModels;
 };
 
+/** Shown when the Gemini account has no credits left. */
+export const GEMINI_BILLING_MESSAGE = 'Your Gemini account has run out of prepaid credits, so AI features are paused. Add credits or turn on billing in Google AI Studio (aistudio.google.com → your project → Billing), or enter a different Gemini API key in Settings → API Keys. Everything else in the app keeps working.';
+
 export interface FallbackResult { response: any; model: string; }
 
 /**
@@ -169,6 +177,7 @@ export const generateWithFallback = async (
         const info = classifyError(e);
 
         if (info.kind === 'auth') throw e; // bad key — pointless to keep trying
+        if (info.kind === 'billing') throw new Error(GEMINI_BILLING_MESSAGE);
 
         if (info.kind === 'permanent') {
           deadModels.add(model); // not available / out of daily quota — skip for the session
