@@ -34,6 +34,7 @@ const TOOL_LABEL: Record<string, string> = {
   get_company_fundamentals: 'Fundamentals',
   get_market_movers: 'Market movers',
   get_daily_scan: 'Market scan',
+  get_intraday_setups: 'Intraday setups',
   run_strategy_backtest: 'Strategy backtest',
   compare_strategies: 'Strategy comparison',
   get_news_mood: 'News mood',

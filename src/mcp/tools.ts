@@ -9,7 +9,7 @@ export const PORTFOLIO_TOOLS = new Set(['get_portfolio_summary', 'get_holdings',
 /** Free plan: one of these a day. */
 export const BACKTEST_TOOLS = new Set(['run_strategy_backtest', 'compare_strategies']);
 /** Needs the app's own saved scan, or browser-only page reading and storage, so only the in-app assistant offers it. */
-const APP_ONLY_TOOLS = new Set(['get_daily_scan', ...Object.keys(PSX_TOOL_LABELS)]);
+const APP_ONLY_TOOLS = new Set(['get_daily_scan', 'get_intraday_setups', ...Object.keys(PSX_TOOL_LABELS)]);
 
 const TITLES: Record<string, string> = {
   get_portfolio_summary: 'Portfolio summary', get_holdings: 'Holdings', get_holding_detail: 'One holding in detail',

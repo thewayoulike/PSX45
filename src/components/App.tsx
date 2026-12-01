@@ -2732,7 +2732,7 @@ const App: React.FC = () => {
                               <LedgerCalculators />
                           </div>
                       )}
-                      {currentView === 'TRADING_LAB' && <TradingLab key={sbUser?.email || driveUser?.email} email={sbUser?.email || driveUser?.email || ''} altEmail={driveUser?.email} driveConnected={!!driveUser} onConnectDrive={handleLogin} holdings={scanHoldings} holdingsLabel={isCombinedView ? 'Combined portfolios' : 'Selected portfolio'} watchlist={watchlist} onOpenWatchlist={() => setCurrentView('WATCHLIST')} onOpenInsiders={() => setCurrentView('INSIDERS')} onPractise={order => { setPracticeDraft(order); setCurrentView('PRACTICE'); }} />}
+                      {currentView === 'TRADING_LAB' && <TradingLab key={sbUser?.email || driveUser?.email} email={sbUser?.email || driveUser?.email || ''} altEmail={driveUser?.email} driveConnected={!!driveUser} onConnectDrive={handleLogin} holdings={scanHoldings} holdingsLabel={isCombinedView ? 'Combined portfolios' : 'Selected portfolio'} watchlist={watchlist} onOpenWatchlist={() => setCurrentView('WATCHLIST')} onOpenInsiders={() => setCurrentView('INSIDERS')} onPractise={order => { setPracticeDraft(order); setCurrentView('PRACTICE'); }} onAskAssistant={prompt => { setAgentSeedPrompt(prompt); setCurrentView('AI_AGENT'); }} />}
                       {currentView === 'PRACTICE' && <PracticeTrading key={driveUser?.email || sbUser?.email} email={driveUser?.email || sbUser?.email || ''} driveConnected={!!driveUser} onConnectDrive={handleLogin} draft={practiceDraft} />}
                       {currentView === 'SIMULATOR' && (
                           <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">

@@ -665,6 +665,69 @@ INSTRUCTIONS
 };
 
 // ---------------------------------------------------------------------------
+// INTRADAY SETUP RANKING (Trading Lab)
+// The rules find the setups; the AI reads their chart checks and each setup
+// type's past record and puts them in order. Its picks are graded later.
+// ---------------------------------------------------------------------------
+
+export interface IntradayAiPick { symbol: string; kind: string; rank: number; confidence: 'high' | 'medium' | 'low'; reason: string; risk: string }
+
+export const rankIntradaySetups = async (payload: unknown): Promise<{ overview: string; picks: IntradayAiPick[]; model: string }> => {
+  const ai = getAi();
+  if (!ai) throw new Error("Add a Gemini API key in Settings → API Keys to use AI ranking.");
+  const prompt = `You review intraday setups on the Pakistan Stock Exchange (PSX) found by fixed rules on 5-minute candles.
+Rank the setups most worth studying for the rest of today's session, best first.
+
+How to judge (in this order):
+1. The setup type's own track record (target-first %, average result in R after costs, sample size). Prefer types with a
+   positive average and at least 20 past signals. A record marked too small counts for little.
+2. The record by chart checks: if setups passing more checks have done better, weigh chart_checks.passed_of_5 heavily.
+3. Each setup's chart checks: RSI 50-75, above the day's average price, above the 20-candle average, volume 1.5x usual
+   or more, at least 3% room below the upper limit.
+4. Practical points: reward-to-risk from entry, stop and target; a stop wider than about 3% is costly; little room to
+   the upper limit can lock; setups found late in the session have little time; a target or stop already reached
+   means the setup is finished (rank it last or leave it out).
+"Near the upper limit" is a watch, not a trade; include at most one and say so.
+
+Use only the data given. Do not invent prices or news. Do not tell the user to buy or sell; describe what supports and
+what weakens each setup. Rank at most 8. symbol and kind must be copied exactly from the data (kind is the setup_key).
+
+DATA
+${JSON.stringify(payload)}`;
+  const { response, model } = await generateWithFallback(ai, {
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          overview: { type: Type.STRING, description: "Two sentences on today's setups and which setup types have the better record" },
+          picks: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                symbol: { type: Type.STRING },
+                kind: { type: Type.STRING },
+                rank: { type: Type.NUMBER },
+                confidence: { type: Type.STRING, enum: ["high", "medium", "low"] },
+                reason: { type: Type.STRING, description: "One sentence: what supports it, citing the numbers" },
+                risk: { type: Type.STRING, description: "One sentence: the main thing against it" },
+              },
+              required: ["symbol", "kind", "rank", "confidence", "reason", "risk"],
+            },
+          },
+        },
+        required: ["overview", "picks"],
+      },
+    },
+  });
+  if (!response.text) throw new Error("Empty response from AI.");
+  const parsed = JSON.parse(response.text);
+  return { overview: String(parsed.overview || ''), picks: Array.isArray(parsed.picks) ? parsed.picks : [], model };
+};
+
+// ---------------------------------------------------------------------------
 // BALANCE-SHEET FUNDAMENTALS VIA SEARCH
 // The PSX company page only publishes Sales, Profit after Taxation and EPS —
 // it has NO balance-sheet rows. So book value, equity, liabilities, current

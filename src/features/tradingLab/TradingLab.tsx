@@ -40,7 +40,7 @@ type Tab=typeof tabs[number];
 function External({url,children}:{url:string;children:React.ReactNode}){const href=safeUrl(url);return href?<a href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={13}/></a>:<span>{children}</span>;}
 function NumberField({label,value,onChange,step='any',suffix=''}:{label:string;value:number;onChange:(v:number)=>void;step?:string;suffix?:string}){return <label className="lab-field"><span>{label}{suffix&&<small>{suffix}</small>}</span><input type="number" step={step} value={Number.isFinite(value)?value:''} onChange={e=>onChange(e.target.value===''?NaN:Number(e.target.value))}/></label>;}
 
-export function TradingLab({email,altEmail,data=labData,driveConnected=false,onConnectDrive,holdings,holdingsLabel,watchlist:appWatchlist,onOpenWatchlist,onOpenInsiders,onPractise}:{email:string;altEmail?:string;data?:LabData;driveConnected?:boolean;onConnectDrive?:()=>void;holdings?:string[];holdingsLabel?:string;watchlist?:string[];onOpenWatchlist?:()=>void;onOpenInsiders?:()=>void;onPractise?:(order:PracticeOrderDraft)=>void}){
+export function TradingLab({email,altEmail,data=labData,driveConnected=false,onConnectDrive,holdings,holdingsLabel,watchlist:appWatchlist,onOpenWatchlist,onOpenInsiders,onPractise,onAskAssistant}:{onAskAssistant?:(prompt:string)=>void;email:string;altEmail?:string;data?:LabData;driveConnected?:boolean;onConnectDrive?:()=>void;holdings?:string[];holdingsLabel?:string;watchlist?:string[];onOpenWatchlist?:()=>void;onOpenInsiders?:()=>void;onPractise?:(order:PracticeOrderDraft)=>void}){
   const {isFree,quotas,requestUpgrade}=useFreemium();
   const [acknowledged,setAcknowledged]=useState(readAck);
   // Plans saved under a different Google account than the sign-in account stay visible: merge them once.
@@ -225,7 +225,7 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
     {error&&<p className="lab-warning" role="alert">{error}</p>}{message&&<p className="lab-success" role="status">{message}</p>}
     {deletedPlan?.email===email&&<div className="lab-success lab-actions" role="status"><span>{deletedPlan.ticket.plan.symbol} test plan deleted.</span><button onClick={undoDelete}>Undo deletion</button></div>}
 
-    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup}/></div>
+    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup} onAsk={onAskAssistant}/></div>
     {tab==='Scanner'&&<>
       <section className="lab-app-panel lab-stock-chart" aria-label={`${symbol} stock chart`}><React.Suspense fallback={<p role="status">Loading stock chart…</p>}><StockChart key={symbol} symbol={symbol}/></React.Suspense></section><ScanExplainer kind={scanKind} onPlan={()=>setTab('Trade plan')}/>
     </>}

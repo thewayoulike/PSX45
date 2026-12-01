@@ -2,6 +2,7 @@ import {dailyScan,intradaySegments,pktDay,standardSessions,type Bar,type Segment
 import {checkEntry,exitLevels,comparableHistory,type Rules} from './workflow';
 import type {CandleSet} from './data';
 import type {TargetContext,TargetReview} from './targets';
+import {scanSetups,type SetupScan} from './intradaySetups';
 
 export type ScanKind='daily'|'intraday';
 export type MarketSymbol={symbol:string;name:string;sector:string;volume:number|null;listedIn?:string;price?:number|null};
@@ -17,7 +18,9 @@ export function liquidStocks(stocks:MarketSymbol[],rules:LiquidityRules){
 }
 export type MarketUniverse={stocks:MarketSymbol[];retrievedAt:string;source:string};
 export type EntrySnapshot=ReturnType<typeof intradayScan>;
-export type ScanRow=MarketSymbol&{daily?:ReturnType<typeof dailyScan>;entry?:EntrySnapshot;error?:string;checkedAt:number};
+export type ScanRow=MarketSymbol&{daily?:ReturnType<typeof dailyScan>;entry?:EntrySnapshot;setups?:SetupScan;error?:string;checkedAt:number};
+/** Opening-range snapshot plus the other intraday setups and their past outcomes. */
+const intradayParts=(c:CandleSet,rules:Rules,at:number)=>{let setups:SetupScan|undefined;try{setups=scanSetups(c.bars,at);}catch{/* extra setups are optional */}return {entry:intradayScan(c.bars,rules,at,c.targetContext),...(setups?{setups}:{})};};
 export type SetupProgress={state:'active'|'faded'|'target'|'stop'|'ambiguous'|'closed'|'unknown';label:string;reason:string;at:number|null};
 
 /** First observed touch after confirmation, never the final price or the entry candle's wick. */
@@ -96,7 +99,7 @@ const scanRow=(stock:MarketSymbol,kind:ScanKind,rules:Rules,result:CandleSet|Err
     if(!result)throw new Error('History unavailable.');
     if(result instanceof Error)throw result;
     if(result.symbol!==stock.symbol)throw new Error('The feed returned a different stock.');
-    return {...stock,checkedAt,...(kind==='daily'?{daily:dailyScan(result.bars,checkedAt)}:{entry:intradayScan(result.bars,rules,checkedAt,result.targetContext)})};
+    return {...stock,checkedAt,...(kind==='daily'?{daily:dailyScan(result.bars,checkedAt)}:intradayParts(result,rules,checkedAt))};
   }catch(e){return {...stock,checkedAt,error:e instanceof Error?e.message:'History unavailable.'};}
 };
 
@@ -147,7 +150,7 @@ export async function runMarketScan(options:ScanOptions){
         const candles=await load(stock.symbol,kind,signal,rules);if(signal.aborted)return;
         if(candles.symbol!==stock.symbol)throw new Error('The feed returned a different stock.');
         const checkedAt=options.now?.()??Date.now();
-        row={...stock,checkedAt,...(kind==='daily'?{daily:dailyScan(candles.bars,checkedAt)}:{entry:intradayScan(candles.bars,rules,checkedAt,candles.targetContext)})};
+        row={...stock,checkedAt,...(kind==='daily'?{daily:dailyScan(candles.bars,checkedAt)}:intradayParts(candles,rules,checkedAt))};
         failures=0;
       }catch(e){
         if(signal.aborted)return;
