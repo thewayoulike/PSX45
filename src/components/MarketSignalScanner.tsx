@@ -7,6 +7,7 @@ import { fetchTechnicalScanBars } from '../services/technicalScanData';
 import { computeTechnicalAnalysis, SCAN_DISCLAIMER, type TechnicalAnalysis } from '../utils/technicalRatings';
 import { technicalSnapshotStock } from '../utils/technicalSnapshot';
 import { TechnicalScanResults, type TechnicalResult } from './TechnicalScanResults';
+import { scanTableText, symbolCopyText, type CopyRow } from '../utils/scanCopy';
 import { CandlePatternResults, type CandleRow } from './CandlePatternResults';
 import { timeframeAgreement, type TimeframeAgreement } from '../utils/timeframeAgreement';
 import {
@@ -59,6 +60,14 @@ const fmt = (n?: number | null, d = 2) =>
   (n == null || Number.isNaN(n) || !Number.isFinite(n))
     ? '—'
     : n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** One result in the shape the copy formats use; the same plan levels the screen shows. */
+const toCopyRow = (r: Result, rsiTable = false): CopyRow => ({
+  symbol: r.symbol, price: r.current, changePct: r.changePct, rsi: r.summary.rsi, sma20: r.summary.sma20, sma50: r.summary.sma50,
+  signal: r.strategy === 'rsi_oversold' ? (rsiTable ? 'RSI_OVERSOLD' : 'RSI Oversold Buy') : (r.technical?.rating || r.summary.verdict),
+  votes: r.technical ? { ...r.technical.summary, available: r.technical.available, total: 26 } : r.summary,
+  plan: r.technical?.plan ?? r.plan, backtest: r.backtest,
+});
+
 const fmtVol = (n: number) => !Number.isFinite(n) ? '—' : (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);
 
 // Parse market-watch snapshot into liquidity-ranked candidates.
@@ -136,7 +145,7 @@ const chip = (s: Signal) =>
   : 'bg-slate-50 text-slate-500 border border-slate-200/60 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
 
 // ---------- Detailed card ----------
-const SignalCard: React.FC<{ result: Result; onClick?: (s: string) => void }> = ({ result, onClick }) => {
+const SignalCard: React.FC<{ result: Result; onClick?: (s: string) => void; onCopy?: (s: string) => void; copied?: boolean }> = ({ result, onClick, onCopy, copied }) => {
   const { symbol, current, changePct, summary, plan, strategy, backtest } = result;
   const style = VERDICT_STYLE[summary.verdict];
   const markerPct = ((summary.score + 1) / 2) * 100;
@@ -170,6 +179,11 @@ const SignalCard: React.FC<{ result: Result; onClick?: (s: string) => void }> = 
           <div className={`text-xs font-bold tabular-nums px-1.5 py-0.5 rounded ml-auto w-fit mt-1 ${up ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-rose-50 text-rose-500 dark:bg-rose-500/10 dark:text-rose-400'}`}>
             {up ? '+' : '−'}{fmt(Math.abs(changePct))}%
           </div>
+          {onCopy && (
+            <button type="button" onClick={() => onCopy(symbol)} title={`Copy ${symbol} levels as text`} className="mt-1.5 ml-auto inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400">
+              {copied ? <CheckCircle2 size={12} className="text-emerald-500" /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -296,7 +310,9 @@ const ScreenerTable: React.FC<{
   rsiMode?: boolean;
   lockedFrom?: number;
   onUpgrade?: () => void;
-}> = ({ rows, onClick, rsiMode, lockedFrom = Infinity, onUpgrade }) => {
+  onCopy?: (s: string) => void;
+  copiedSymbol?: string;
+}> = ({ rows, onClick, rsiMode, lockedFrom = Infinity, onUpgrade, onCopy, copiedSymbol }) => {
   const Th = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
     <th className={`px-4 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 ${className}`}>{children}</th>
   );
@@ -330,7 +346,14 @@ const ScreenerTable: React.FC<{
                       <Lock size={12} /> Pay to see
                     </button>
                   ) : (
-                    <button onClick={() => onClick?.(r.symbol)} className="font-display font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">{r.symbol}</button>
+                    <span className="inline-flex items-center gap-2">
+                      <button onClick={() => onClick?.(r.symbol)} className="font-display font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">{r.symbol}</button>
+                      {onCopy && (
+                        <button type="button" onClick={() => onCopy(r.symbol)} title={`Copy ${r.symbol} levels as text`} aria-label={`Copy ${r.symbol}`} className="p-1 rounded text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400">
+                          {copiedSymbol === r.symbol ? <CheckCircle2 size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                        </button>
+                      )}
+                    </span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-right font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">{locked ? '•••' : fmt(r.current)}</td>
@@ -699,18 +722,22 @@ export const MarketSignalScanner: React.FC<{
     ? `Summarize my latest Market Signals scan (${universe}${symbolMode ? `: ${singleSymbol.toUpperCase()}` : ''}, ${rsiMode ? 'RSI oversold' : 'multi-indicator'}). Highlight the strongest 3–5 names, note support/resistance, and flag risks. Use get_daily_scan for the data.`
     : 'Summarize what a Market Signals scan would show — I have not run one yet.';
 
+  // Every visible result, with entry, stop loss (SL) and take profits (TP1-TP3), tab-separated for spreadsheets.
   const copyAll = async () => {
-    const header = rsiMode
-      ? 'SYMBOL\tPRICE\tCHG %\tRSI14\tSTOP\tTP\tSUPPORT\tRESISTANCE\t1Y_WIN%\t1Y_TRADES\tSIGNAL'
-      : 'SYMBOL\tPRICE\tCHG %\tSMA20\tSMA50\tRSI14\tSUPPORT\tRESISTANCE\tSIGNAL';
-    const body = snapshotResults.map((r) =>
-      rsiMode
-        ? `${r.symbol}\t${fmt(r.current)}\t${fmt(r.changePct)}\t${fmt(r.summary.rsi, 1)}\t${r.plan ? fmt(r.plan.stop) : ''}\t${r.plan ? fmt(r.plan.targets[0]) : ''}\t${r.plan ? fmt(r.plan.support) : ''}\t${r.plan ? fmt(r.plan.resistance) : ''}\t${r.backtest ? fmt(r.backtest.winRate, 1) : ''}\t${r.backtest?.trades ?? ''}\tRSI_OVERSOLD`
-        : `${r.symbol}\t${fmt(r.current)}\t${fmt(r.changePct)}\t${fmt(r.summary.sma20)}\t${fmt(r.summary.sma50)}\t${fmt(r.summary.rsi, 1)}\t${r.plan ? fmt(r.plan.support) : ''}\t${r.plan ? fmt(r.plan.resistance) : ''}\t${r.technical?.rating || r.summary.verdict}`
-    ).join('\n');
-    await navigator.clipboard.writeText(`${header}\n${body}\n${SCAN_DISCLAIMER}`);
+    await navigator.clipboard.writeText(scanTableText(snapshotResults.map(r => toCopyRow(r, rsiMode)), rsiMode));
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
+  };
+  // One stock as a short readable note (for WhatsApp, notes or email).
+  const [copiedSymbol, setCopiedSymbol] = useState('');
+  const copySymbol = async (symbol: string) => {
+    const row = snapshotResults.find(r => r.symbol === symbol);
+    if (!row) return;
+    try {
+      await navigator.clipboard.writeText(symbolCopyText(toCopyRow(row), scannedAt?.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
+      setCopiedSymbol(symbol);
+      setTimeout(() => setCopiedSymbol(c => (c === symbol ? '' : c)), 1500);
+    } catch { /* clipboard blocked by the browser */ }
   };
 
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
@@ -1051,6 +1078,7 @@ export const MarketSignalScanner: React.FC<{
         results={shown.filter((r): r is Result & TechnicalResult => !!r.technical)} view={view}
         visibleLimit={isFree ? signalsVisible : Infinity} onUpgrade={requestUpgrade} onChart={onSymbolClick}
         onSnapshot={symbol => { setSnapshotScope(symbol); setSnapshotMessage(''); snapshotDialog.current?.showModal(); }}
+        onCopy={copySymbol} copiedSymbol={copiedSymbol}
       />}
       {candleMode && candleRows.length > 0 && (
         <CandlePatternResults rows={candleRows} onChart={onSymbolClick} lockedFrom={isFree ? signalsVisible : Infinity} onUpgrade={requestUpgrade} />
@@ -1063,6 +1091,8 @@ export const MarketSignalScanner: React.FC<{
              rsiMode={rsiMode}
              lockedFrom={isFree ? signalsVisible : Infinity}
              onUpgrade={requestUpgrade}
+             onCopy={copySymbol}
+             copiedSymbol={copiedSymbol}
            />
         </div>
       )}
@@ -1073,7 +1103,7 @@ export const MarketSignalScanner: React.FC<{
             return (
               <div key={r.symbol} className="relative">
                 <div className={locked ? 'opacity-40 blur-[2px] pointer-events-none select-none' : ''}>
-                  <SignalCard result={r} onClick={onSymbolClick} />
+                  <SignalCard result={r} onClick={onSymbolClick} onCopy={locked ? undefined : copySymbol} copied={copiedSymbol === r.symbol} />
                 </div>
                 {locked && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-slate-950/40 rounded-3xl">

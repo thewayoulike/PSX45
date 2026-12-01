@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, ExternalLink, Lock } from 'lucide-react';
+import { CheckCircle2, Copy, Download, ExternalLink, Lock } from 'lucide-react';
 import { SCAN_DISCLAIMER, technicalExplanation, technicalPlanExplanation, type TechnicalAnalysis } from '../utils/technicalRatings';
 import { TimeframeAgreementCard, TimeframeBadge } from './TimeframeAgreement';
 import { HeadlineMoodBadge, HeadlineMoodCard } from './HeadlineMood';
@@ -23,8 +23,10 @@ function RatingGauge({ score }: { score: number | null }) {
   </svg>;
 }
 
-export function TechnicalScanResults({ results, view, visibleLimit = Infinity, onUpgrade, onChart, onSnapshot }: {
+export function TechnicalScanResults({ results, view, visibleLimit = Infinity, onUpgrade, onChart, onSnapshot, onCopy, copiedSymbol }: {
   results: TechnicalResult[]; view: 'cards' | 'table'; visibleLimit?: number; onUpgrade: () => void; onChart?: (symbol: string) => void; onSnapshot: (symbol: string) => void;
+  /** Copy one stock's price, entry, stop loss and take profits as readable text. */
+  onCopy?: (symbol: string) => void; copiedSymbol?: string;
 }) {
   const [selected, setSelected] = useState(''), [tab, setTab] = useState('all'), [filter, setFilter] = useState('all');
   const news = useHeadlineMood().data?.index;
@@ -52,7 +54,7 @@ export function TechnicalScanResults({ results, view, visibleLimit = Infinity, o
     <section ref={detail} className="technical-detail" aria-label={`${result.symbol} technical snapshot`}>
       <header className="technical-detail-header">
         <div><p className="technical-eyebrow">Technical snapshot</p><h3>{result.symbol}</h3><p>1D · {a.candleDate || 'No daily data'} · {a.bars} daily candles</p></div>
-        <div className="technical-price"><strong>Rs. {fmt(a.summary.lastPrice)}</strong><span>Daily candle close</span><button onClick={() => onSnapshot(result.symbol)}><Download size={15} /> Snapshot</button></div>
+        <div className="technical-price"><strong>Rs. {fmt(a.summary.lastPrice)}</strong><span>Daily candle close</span><span className="technical-price-actions">{onCopy && <button onClick={() => onCopy(result.symbol)} title={`Copy ${result.symbol} price, entry, stop loss and take profits as text`}>{copiedSymbol === result.symbol ? <><CheckCircle2 size={15} /> Copied</> : <><Copy size={15} /> Copy</>}</button>}<button onClick={() => onSnapshot(result.symbol)}><Download size={15} /> Snapshot</button></span></div>
       </header>
       <div className="technical-quote">Latest fetched quote: <b>Rs. {fmt(result.current)}</b> · {fmt(result.changePct)}% · Volume {fmt(result.volume, 0)}. Quote and candle dates may differ.</div>
       <div className="technical-body">
