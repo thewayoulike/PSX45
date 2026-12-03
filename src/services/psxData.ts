@@ -160,7 +160,7 @@ const INTRADAY_INTERVAL_MS: Record<IntradayInterval, number> = {
 };
 
 /** Today's exchange prints, as candles. Empty when the tape is unavailable. */
-async function fetchOfficialSessionCandles(symbol: string, interval: IntradayInterval): Promise<OhlcBar[]> {
+export async function fetchOfficialSessionCandles(symbol: string, interval: IntradayInterval): Promise<OhlcBar[]> {
     try {
         const raw = await fetchUrlWithFallback(`https://dps.psx.com.pk/timeseries/int/${encodeURIComponent(symbol)}`, 40);
         if (!raw) return [];

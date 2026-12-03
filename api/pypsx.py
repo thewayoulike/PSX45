@@ -19,10 +19,22 @@ _SLOTS = threading.BoundedSemaphore(4)
 _LOCK = threading.Lock()
 _CACHE = OrderedDict()
 
+def _worker_env():
+    # The hosting runtime can add the installed packages (pypsx, pandas, ...) to this process's
+    # import path at start-up instead of through PYTHONPATH. Hand the worker the same path, or it
+    # fails with "No module named 'pypsx'".
+    env = dict(os.environ)
+    paths = [p for p in sys.path if p and os.path.isdir(p)]
+    if env.get('PYTHONPATH'):
+        paths.append(env['PYTHONPATH'])
+    env['PYTHONPATH'] = os.pathsep.join(dict.fromkeys(paths))
+    return env
+
 def run_market(q):
     # A backtest replays years of bars, so it gets most of the function's 45 s limit.
     result = subprocess.run([sys.executable, str(MARKET_DIR / '_pypsx_worker.py'), json.dumps(q)],
-                            capture_output=True, text=True, timeout=42 if q.get('mode') == 'backtest' else 35, check=True)
+                            capture_output=True, text=True, timeout=42 if q.get('mode') == 'backtest' else 35, check=True,
+                            env=_worker_env())
     if len(result.stdout) > 8_000_000:
         raise ValueError('Response exceeds size limit')
     return json.loads(result.stdout)

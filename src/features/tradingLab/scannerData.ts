@@ -8,6 +8,7 @@ import {DEFAULT_RULES,type Rules} from './workflow';
 import type {CandleSet} from './data';
 import {loadTargetContext} from './targetData';
 import {takeLabSlot,LAB_SYMBOL} from './labBudget';
+import {sessionBackup,sessionBackups} from './sessionBackup';
 
 async function request(url:string,signal?:AbortSignal){
   const controller=new AbortController(),abort=()=>controller.abort();
@@ -74,7 +75,9 @@ export async function loadScanCandles(symbol:string,kind:ScanKind,signal:AbortSi
   const key=kind+':'+symbol,existing=cache.get(key);
   if(existing&&existing.expires>Date.now())return withTargetContext(existing.value,kind,signal,rules);
   const url=kind==='daily'?`/api/proxy?ohlc=${encodeURIComponent(symbol)}`:`/api/pypsx?mode=intraday&symbol=${encodeURIComponent(symbol)}&interval=5m&period=5d`;
-  let raw:any;try{raw=JSON.parse(await request(url,signal));}catch(e){if(e instanceof SyntaxError)throw new ScanFeedError('Market feed returned an unreadable response.');throw e;}
+  let raw:any;try{raw=JSON.parse(await request(url,signal));}catch(e){if(signal.aborted||kind==='daily'){if(e instanceof SyntaxError)throw new ScanFeedError('Market feed returned an unreadable response.');throw e;}raw={error:true};}
+  // pyPSX down: use today's PSX trades instead (same backup as the stock chart).
+  if(kind==='intraday'&&(!raw||typeof raw!=='object'||raw.error)){const backup=await sessionBackup(symbol);if(backup)raw={symbol,...backup};}
   if(!raw||typeof raw!=='object')throw new ScanFeedError('Market feed returned an unreadable response.');
   if(raw?.error)throw new ScanFeedError('Market feed is temporarily unavailable.');
   if(raw.symbol&&raw.symbol!==symbol)throw new Error('The feed returned a different stock.');
@@ -109,7 +112,15 @@ export async function loadScanBatch(symbols:string[],kind:ScanKind,signal:AbortS
   if(missing.length){
     const list=encodeURIComponent(missing.join(','));
     const url=kind==='daily'?`/api/proxy?ohlcBatch=${list}`:`/api/pypsx?mode=intraday&symbols=${list}&interval=5m&period=5d`;
-    let raw:any;try{raw=JSON.parse(await request(url,signal));}catch(e){if(e instanceof SyntaxError)throw new ScanFeedError('Market feed returned an unreadable response.');throw e;}
+    let raw:any;try{raw=JSON.parse(await request(url,signal));}catch(e){if(signal.aborted||kind==='daily'){if(e instanceof SyntaxError)throw new ScanFeedError('Market feed returned an unreadable response.');throw e;}raw=null;}
+    if(kind==='intraday'){
+      // pyPSX down (whole batch or some stocks): fill the gaps from today's PSX trades.
+      const batch:Record<string,any>={...(raw&&typeof raw.batch==='object'&&raw.batch?raw.batch:{})};
+      const failed=missing.filter(s=>{const x=batch[s];return !x||typeof x!=='object'||x.error||!Array.isArray(x.bars)||!x.bars.length;});
+      if(failed.length){const backups=await sessionBackups(failed,signal);for(const [s,b] of backups)if(b)batch[s]={symbol:s,...b};}
+      if(signal.aborted)throw new DOMException('Scan cancelled','AbortError');
+      raw={batch};
+    }
     if(!raw||typeof raw.batch!=='object'||!raw.batch)throw new ScanFeedError(raw?.error?'Market feed is temporarily unavailable.':'Market feed returned an unreadable response.');
     const factors=kind==='daily'?await loadAdjustmentFactors().catch(()=>({} as AdjustmentFactors)):{} as AdjustmentFactors;
     for(const symbol of missing){

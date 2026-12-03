@@ -8,6 +8,10 @@ import type {TargetContext} from './targets';
 import {takeLabSlot,LAB_SYMBOL} from './labBudget';
 import {loadMarketData} from '../../services/marketOverview';
 import {loadStockEvents} from './events';
+import {sessionBackup} from './sessionBackup';
+
+/** pyPSX intraday, or today's PSX trades when pyPSX is down. */
+const intradayJson=(url:string,symbol:string)=>json(url).catch(async e=>{const backup=await sessionBackup(symbol);if(!backup)throw e;return {symbol,...backup};});
 
 export type CandleSet={symbol:string;bars:Bar[];source:string;retrievedAt:string;targetContext?:TargetContext};
 export type Headline={id:string;title:string;url:string;source:string;publishedAt?:string;indexedAt:string;topics?:string[]};
@@ -24,7 +28,7 @@ export function loadCandles(symbol:string,intraday=false,force=false):Promise<Ca
   const key=symbol+(intraday?':5m':':daily'),old=cache.get(key);
   if(!force&&old&&old.expires>Date.now())return old.promise;
   const url=intraday?`/api/pypsx?mode=intraday&symbol=${encodeURIComponent(symbol)}&interval=5m&period=1mo`:`/api/proxy?ohlc=${encodeURIComponent(symbol)}`;
-  const promise=Promise.all([json(url),intraday?loadTargetContext(symbol):Promise.resolve(undefined),intraday?Promise.resolve(undefined):adjustmentEventsFor(symbol)]).then(([raw,targetContext,events])=>{
+  const promise=Promise.all([intraday?intradayJson(url,symbol):json(url),intraday?loadTargetContext(symbol):Promise.resolve(undefined),intraday?Promise.resolve(undefined):adjustmentEventsFor(symbol)]).then(([raw,targetContext,events])=>{
     // Daily candles: adjusted for bonuses and splits. Intraday sessions are left as traded.
     const bars=adjustBars(parseBars(raw.bars),events);if(!bars.length)throw new Error('No usable candles were returned.');
     if(raw.symbol&&raw.symbol!==symbol)throw new Error('The feed returned a different symbol.');
@@ -68,7 +72,7 @@ export function loadFullHistory(symbol:string):Promise<CandleSet>{
 let indexCache:{expires:number;promise:Promise<Bar[]>}|null=null;
 export function loadHaltIndex():Promise<Bar[]>{
   if(indexCache&&indexCache.expires>Date.now())return indexCache.promise;
-  const promise=json('/api/pypsx?mode=intraday&symbol=KSE30&interval=5m&period=5d').then(raw=>parseBars(raw.bars));
+  const promise=intradayJson('/api/pypsx?mode=intraday&symbol=KSE30&interval=5m&period=5d','KSE30').then(raw=>parseBars(raw.bars));
   indexCache={expires:Date.now()+300000,promise};promise.catch(()=>{indexCache=null;});
   return promise;
 }
