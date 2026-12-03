@@ -20,10 +20,10 @@ const terms:[string,string][]=[
 
 export function LabGuide({onChoose}:{onChoose:(section:Section)=>void}){
   const [open,setOpen]=useState(false);
-  return <section className="lab-guide" aria-label="How to use the Trading Lab">
+  return <section className="lab-guide" aria-label="How to use the Intraday Trading Lab">
     <button className="lab-guide-toggle" aria-expanded={open} aria-controls="lab-guide-body" onClick={()=>setOpen(!open)}><BookOpen size={18}/><span>How the Lab works (4 steps)</span><ChevronDown size={16} style={{transform:open?'rotate(180deg)':undefined}}/></button>
     {open&&<div id="lab-guide-body" className="lab-guide-body">
-      <p>The Lab is for practising one intraday idea, an opening-range breakout, with sample money. It does not connect to a broker, place orders or change your portfolio. When you want to try a plan, send it to Practice Trading.</p>
+      <p>The Lab is for practising intraday setups with sample money: the opening-range breakout plus the Intraday Scan’s volume surge, average-price, pullback, upper-limit and strong-close setups. It does not connect to a broker, place orders or change your portfolio. When you want to try a plan, send it to Practice Trading.</p><p><a className="lab-guide-pdf" href="/guides/intraday-trading-lab-guide.pdf" target="_blank" rel="noopener noreferrer">Open the full user guide (PDF)</a>: every step and the recommended settings, in plain words.</p>
       <div className="lab-guide-steps">{steps.map((step,index)=><article key={step.title}><span className="lab-guide-number">{index+1}</span><h3>{step.title}</h3><p>{step.text}</p><button onClick={()=>{onChoose(step.section);setOpen(false);}}>{step.action}</button></article>)}</div>
       <h3>Words used in the Lab</h3>
       <dl className="lab-guide-terms">{terms.map(([term,text])=><div key={term}><dt>{term}</dt><dd>{text}</dd></div>)}</dl>

@@ -39,7 +39,7 @@ const optionalPlanFields=(p:any)=>({
 });
 /** Strict cloud validation: never silently discard records from a damaged file. */
 export function parseLab(raw:any):LabBook{
-  if(!raw||typeof raw.watchlist!=='string'||!Array.isArray(raw.tickets))throw new Error('The Trading Lab file is invalid. Your existing copies have been kept.');
+  if(!raw||typeof raw.watchlist!=='string'||!Array.isArray(raw.tickets))throw new Error('The Intraday Trading Lab file is invalid. Your existing copies have been kept.');
   parseWatchlist(raw.watchlist);
   if(raw.deletedTicketIds!==undefined&&(!Array.isArray(raw.deletedTicketIds)||raw.deletedTicketIds.some((id:unknown)=>typeof id!=='string'||!id.trim())))throw new Error('The saved plan deletion list is invalid. Your existing copies have been kept.');
   const deletedTicketIds=[...new Set<string>(raw.deletedTicketIds||[])].sort();

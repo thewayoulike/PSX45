@@ -42,7 +42,7 @@ export const PracticeTrading: React.FC<{ email: string; request?: RequestFn;driv
     if (!draft) return;
     setSymbol(draft.symbol); setSide('BUY'); setOrderType('LIMIT');
     setQuantity(String(draft.quantity)); setPrice(String(draft.price));
-    setMessage(draft.note || `Order form filled from your Trading Lab plan for ${draft.symbol}. Review it, then place it if you want to practise this trade.`);
+    setMessage(draft.note || `Order form filled from your Intraday Trading Lab plan for ${draft.symbol}. Review it, then place it if you want to practise this trade.`);
   }, [draft?.id]);
 
   const refresh = useCallback(async (quiet = false) => {

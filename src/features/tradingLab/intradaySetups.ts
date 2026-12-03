@@ -20,7 +20,9 @@ export const SETUP_INFO:Record<SetupKind,{name:string;plain:string;watch?:boolea
 
 /** A setup found in the latest session. Prices in PKR; times are candle-close times. */
 export type SetupHit={kind:SetupKind;at:number;day:string;price:number;entry:number|null;stop:number|null;target:number|null;
-  status:'open'|'target'|'stop'|'closed'|'limit'|'watching'|'pending';note:string;volumeX?:number|null;tech?:Technicals};
+  status:'open'|'target'|'stop'|'closed'|'limit'|'watching'|'pending';note:string;volumeX?:number|null;tech?:Technicals;
+  /** Highest and lowest price after the setup candle, up to the stop or target if one was hit (else up to the last candle). */
+  maxHigh?:number|null;minLow?:number|null};
 /** Chart readings when a setup was found, and how many of five checks pass. */
 export type Technicals={rsi:number|null;vsVwapPct:number|null;aboveEma20:boolean|null;dayChangePct:number|null;roomToLimitPct:number|null;score:number;checks:string[]};
 /** Outcome codes kept short: they are stored for every scanned stock and day. s = chart checks passed. */
@@ -170,7 +172,9 @@ export function scanSetups(bars:Bar[],now=Date.now()):SetupScan{
       if(ended&&play)past.push({k:sig.kind,d:s.day,o:play.outcome,r:r2(play.r),s:tech.score});
       if(isLatest&&s.day===today){
         const b=s.bars[sig.index],status=!play?'pending':play.outcome==='target'?'target':play.outcome==='stop'?'stop':ended?'closed':'open';
-        hits.push({kind:sig.kind,at:b.time+FIVE,day:s.day,price:b.close,entry:play?.entry??b.close,stop:sig.stop,target:play?.target??null,status,note:sig.note,volumeX:sig.volumeX,tech});
+        const exitAt=play&&(play.outcome==='target'||play.outcome==='stop')?play.time:Infinity,later=s.bars.slice(sig.index+1).filter(x=>x.time<=exitAt);
+        hits.push({kind:sig.kind,at:b.time+FIVE,day:s.day,price:b.close,entry:play?.entry??b.close,stop:sig.stop,target:play?.target??null,status,note:sig.note,volumeX:sig.volumeX,tech,
+          maxHigh:later.length?Math.max(...later.map(x=>x.high)):null,minLow:later.length?Math.min(...later.map(x=>x.low)):null});
       }
     }
     // Near the upper limit: first close within 3% of it (not already at it).
@@ -179,7 +183,7 @@ export function scanSetups(bars:Bar[],now=Date.now()):SetupScan{
       if(i>=0){
         const reached=s.bars.slice(i+1).some(b=>b.high>=band.upper-0.005);
         if(ended)past.push({k:'near_limit',d:s.day,o:reached?'limit':'no_limit',r:null});
-        if(s===latest&&s.day===today){const b=s.bars[i];hits.push({kind:'near_limit',at:b.time+FIVE,day:s.day,price:b.close,entry:null,stop:null,target:null,status:reached?'limit':'watching',note:`Closed at ${r2(b.close)}, ${((band.upper/b.close-1)*100).toFixed(1)}% below the upper limit of ${band.upper}.`});}
+        if(s===latest&&s.day===today){const b=s.bars[i],later=s.bars.slice(i+1);hits.push({kind:'near_limit',at:b.time+FIVE,day:s.day,price:b.close,entry:null,stop:null,target:null,status:reached?'limit':'watching',maxHigh:later.length?Math.max(...later.map(x=>x.high)):null,minLow:later.length?Math.min(...later.map(x=>x.low)):null,note:`Closed at ${r2(b.close)}, ${((band.upper/b.close-1)*100).toFixed(1)}% below the upper limit of ${band.upper}.`});}
       }
     }
   }
@@ -310,7 +314,7 @@ export function loadIntradaySummary():IntradaySummary|null{
 const pct=(a:number,b:number)=>b?Math.round(a/b*1000)/10:null;
 /** What the assistant reads: setups with levels and each setup type's own track record. */
 export function formatIntradayForAgent(s:IntradaySummary|null){
-  if(!s)return {error:'No Intraday Scan saved yet. Ask the user to run an intraday scan in Trading Lab → Scanner.'};
+  if(!s)return {error:'No Intraday Scan saved yet. Ask the user to run a scan in Intraday Trading Lab → Scanner.'};
   const record=s.record.map(r=>({setup:SETUP_INFO[r.kind].name,signals:r.signals,
     [r.kind==='near_limit'?'reached_upper_limit_percent':'target_first_percent']:r.signals>=MIN_SIGNALS?pct(r.target,r.signals):null,
     stop_first_percent:r.kind==='near_limit'?undefined:r.signals>=MIN_SIGNALS?pct(r.stop,r.signals):null,

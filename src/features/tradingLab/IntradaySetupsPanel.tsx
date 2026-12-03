@@ -1,6 +1,10 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import type {ScanRow} from './scanner';
 import {pktDay} from './engine';
+import type {Bar} from './engine';
+import {SavedSetups,maxText} from './SavedSetupsPanel';
+import {readSaved,addSaved,savedId,type SavedSetup} from './savedSetups';
+import {matchesResultGroup,RESULT_GROUPS,type ResultGroup} from './resultGroups';
 import {getGeminiConfig} from '../../services/geminiConfig';
 import {SETUP_INFO,SETUP_KINDS,MIN_SIGNALS,summarizeRecord,recordByScore,readRecord,mergeRecord,saveRecord,recordOutcomes,recordStocks,
   saveIntradaySummary,formatIntradayForAgent,readAiRankings,saveAiRanking,gradeAiPicks,
@@ -13,7 +17,19 @@ const rText=(r:number|null)=>r==null?'—':`${r>0?'+':''}${r.toFixed(2)}R`;
 const STATUS:Record<SetupHit['status'],string>={open:'Between stop and target',target:'Target reached first',stop:'Stop reached first',closed:'Session ended between levels',limit:'Reached the upper limit',watching:'Watching',pending:'Waiting for the next candle / day'};
 const LIVE=new Set<SetupHit['status']>(['open','watching','pending']);
 
-type Hit=SetupHit&{symbol:string;name:string;sector:string};
+type Hit=SetupHit&{symbol:string;name:string;sector:string;source:string};
+const PROGRESS:Record<string,SetupHit['status']>={active:'open',faded:'open',unknown:'open',target:'target',stop:'stop',ambiguous:'stop',closed:'closed'};
+const when=(t:number)=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' PKT';
+/** One stock's setups. A breakout uses the main scanner's levels: its target also respects resistance and the usual daily range. */
+function rowHits(r:ScanRow):Hit[]{
+  return (r.setups?.hits||[]).map(h=>{
+    const base={...h,symbol:r.symbol,name:r.name,sector:r.sector,source:`${SETUP_INFO[h.kind].name} · Intraday Scan · ${when(h.at)}`};
+    const e=r.entry;
+    if(h.kind!=='orb'||!e?.levels||!e.check?.trigger)return base;
+    return {...base,entry:e.levels.entry,stop:e.levels.stop,target:e.levels.target,status:e.progress?PROGRESS[e.progress.state]??base.status:base.status,
+      note:e.targetReview?.reason?`${h.note} Target: ${e.targetReview.reason}`:h.note};
+  });
+}
 /** Still-live setups first, then by chart checks passed, then newest. */
 const byQuality=(a:Hit,b:Hit)=>Number(LIVE.has(b.status))-Number(LIVE.has(a.status))||(b.tech?.score??0)-(a.tech?.score??0)||b.at-a.at;
 
@@ -21,7 +37,13 @@ const byQuality=(a:Hit,b:Hit)=>Number(LIVE.has(b.status))-Number(LIVE.has(a.stat
  * More intraday setups from the same scan, each with its own track record, chart checks,
  * an AI ranking that is itself graded, and AI summaries through the assistant.
  */
-export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanRow[];busy:boolean;scope:string;onChoose:(symbol:string)=>void;onAsk?:(prompt:string)=>void}){
+export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldSymbols=new Set<string>(),holdingsLabel='Selected portfolio',loadCandles}:{rows:ScanRow[];busy:boolean;scope:string;onChoose:(symbol:string)=>void;onAsk?:(prompt:string)=>void;
+  onTest?:(row:ScanRow,hit:Hit)=>void;heldSymbols?:ReadonlySet<string>;holdingsLabel?:string;loadCandles?:(symbol:string)=>Promise<{bars:Bar[]}>}){
+  const [savedList,setSavedList]=useState<SavedSetup[]>(readSaved);
+  const savedIds=new Set(savedList.map(x=>x.id));
+  const save=(items:Hit[])=>setSavedList(old=>addSaved(old,items.map(h=>({symbol:h.symbol,name:h.name,kind:h.kind,day:h.day,at:h.at,price:h.price,entry:h.entry,stop:h.stop,target:h.target,note:h.note}))));
+  const [sector,setSector]=useState(''),[group,setGroup]=useState<ResultGroup>(''),[liveOnly,setLiveOnly]=useState(false);
+  const rowBySymbol=useMemo(()=>new Map(rows.map(r=>[r.symbol,r])),[rows]);
   const [kind,setKind]=useState<SetupKind|''>('');
   const [stored,setStored]=useState(readRecord);
   const [rankings,setRankings]=useState(readAiRankings);
@@ -29,7 +51,7 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanR
   const [ranking_busy,setRankingBusy]=useState(false),[rankError,setRankError]=useState('');
   const saved=useRef('');
 
-  const hits=useMemo<Hit[]>(()=>rows.flatMap(r=>(r.setups?.hits||[]).map(h=>({...h,symbol:r.symbol,name:r.name,sector:r.sector}))).sort(byQuality),[rows]);
+  const hits=useMemo<Hit[]>(()=>rows.flatMap(rowHits).sort(byQuality),[rows]);
   const scanOutcomes=useMemo(()=>new Map(rows.filter(r=>r.setups?.past.length).map(r=>[r.symbol,r.setups!.past] as [string,PastOutcome[]])),[rows]);
   const outcomes=useMemo(()=>recordOutcomes(stored),[stored]);
   const record=useMemo(()=>summarizeRecord(outcomes),[outcomes]);
@@ -66,12 +88,13 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanR
 
   const byKind=new Map(record.map(r=>[r.kind,r]));
   const aiRank=new Map((ranking?.day===pktDay(Date.now())?ranking.picks:[]).map(p=>[p.symbol+'|'+p.kind,p]));
-  const filtered=(kind?hits.filter(h=>h.kind===kind):hits).slice().sort((a,b)=>(aiRank.get(a.symbol+'|'+a.kind)?.rank??99)-(aiRank.get(b.symbol+'|'+b.kind)?.rank??99)||byQuality(a,b));
+  const sectors=[...new Set(hits.map(h=>h.sector))].sort();
+  const filtered=hits.filter(h=>(!kind||h.kind===kind)&&(!sector||h.sector===sector)&&(!liveOnly||LIVE.has(h.status))&&(!group||matchesResultGroup(rowBySymbol.get(h.symbol)!,group,heldSymbols))).sort((a,b)=>(aiRank.get(a.symbol+'|'+a.kind)?.rank??99)-(aiRank.get(b.symbol+'|'+b.kind)?.rank??99)||byQuality(a,b));
   const counts=new Map(SETUP_KINDS.map(k=>[k,hits.filter(h=>h.kind===k).length]));
   const stocks=recordStocks(stored),hasKey=!!getGeminiConfig().key;
   if(!rows.length)return null;
 
-  const summaryPrompt=`Summarize my latest Intraday Scan in Trading Lab (${scope}) using get_intraday_setups. Start with the track record: which setup types have reached their target first most often, with the number of past signals, which have been weak or have too few signals to judge, and whether setups passing more chart checks have done better. Then pick the 3–6 best current setups, favouring setup types with a good record, more chart checks passed, rising volume and room below the upper limit. For each give: symbol, setup, time found, entry, stop with %, target with %, chart checks passed, why it qualified and its risks. Finish with a short table and what to watch for the rest of the session. Use the levels exactly as given and never promise a result.`;
+  const summaryPrompt=`Summarize my latest Intraday Scan in Intraday Trading Lab (${scope}) using get_intraday_setups. Start with the track record: which setup types have reached their target first most often, with the number of past signals, which have been weak or have too few signals to judge, and whether setups passing more chart checks have done better. Then pick the 3–6 best current setups, favouring setup types with a good record, more chart checks passed, rising volume and room below the upper limit. For each give: symbol, setup, time found, entry, stop with %, target with %, chart checks passed, why it qualified and its risks. Finish with a short table and what to watch for the rest of the session. Use the levels exactly as given and never promise a result.`;
   const askOne=(h:Hit)=>`Look at ${h.symbol} (${h.name}): my Intraday Scan found a "${SETUP_INFO[h.kind].name}" setup at ${time(h.at)} PKT at Rs ${money(h.price)}${h.entry!=null?`, entry ${money(h.entry)}, stop ${money(h.stop)}, target ${money(h.target)}`:''}${h.tech?`, passing ${h.tech.score} of 5 chart checks (${h.tech.checks.join(', ')||'none'})`:''}. Use get_intraday_setups for this setup type's track record, get_technical_analysis, get_stock_overview and get_stock_trading_data for ${h.symbol}, and recent announcements. Tell me in plain words what supports the setup, what argues against it (limits, volume, news, the setup's record) and what would cancel it. Do not tell me to buy or sell.`;
 
   return <section className="lab-panel lab-setups" aria-label="Intraday Scan">
@@ -91,6 +114,9 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanR
         <li>Check the <strong>track record</strong>. It shows how often each pattern reached its target before its stop in past sessions, after trading costs. Trust a pattern only with at least {MIN_SIGNALS} past signals and a positive average result.</li>
         <li><strong>Did the AI help?</strong> The app keeps the AI’s top 3 picks each day and later compares them with every other setup that day. If they don’t do better over a few weeks, rely on the record instead.</li>
         <li>Use <strong>Ask AI</strong> on one stock for a closer look with its chart, news and price limits, or tap the symbol to open its chart.</li>
+        <li>Press <strong>Save</strong> on a setup (or <strong>Save all shown</strong>). Later, under <strong>Saved setups</strong>, press <strong>Check what happened</strong> to see whether the target or stop came first and the highest price it reached.</li>
+        <li>Press <strong>Test this setup</strong> to open its entry, stop and target in Trade plan, then check it in Replay or send it to Practice Trading.</li>
+        <li>The full opening-range table, with its own filters and 3 checks, is folded below this section under <strong>Opening-range breakout details</strong>.</li>
       </ol>
       <p><strong>The five chart checks:</strong> RSI on 5-minute candles between 50 and 75 (rising, not stretched) · price above the day’s average traded price · price above its 20-candle average · volume at least 1.5× usual · at least 3% of room below the upper limit.</p>
       <p>The record is saved in this browser and grows with every scan (each scan adds about a week of past sessions for the stocks it checks). It is past behaviour, not a forecast.</p>
@@ -109,6 +135,12 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanR
       <button aria-pressed={kind===''} onClick={()=>setKind('')}>All ({hits.length})</button>
       {SETUP_KINDS.map(k=><button key={k} aria-pressed={kind===k} disabled={!counts.get(k)} onClick={()=>setKind(k)}>{SETUP_INFO[k].name} ({counts.get(k)})</button>)}
     </div>
+    <div className="lab-setup-more-filters">
+      <label className="lab-field"><span>Sector</span><select value={sector} onChange={e=>setSector(e.target.value)}><option value="">All sectors</option>{sectors.map(x=><option key={x}>{x}</option>)}</select></label>
+      <label className="lab-field"><span>Index / holdings</span><select value={group} onChange={e=>setGroup(e.target.value as ResultGroup)}><option value="">All stocks</option>{RESULT_GROUPS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>{group==='HOLDINGS'&&!heldSymbols.size&&<small>No stock holdings in {holdingsLabel.toLowerCase()}.</small>}</label>
+      <label className="lab-check"><input type="checkbox" checked={liveOnly} onChange={e=>setLiveOnly(e.target.checked)}/> Still open only (hide setups whose stop or target was already reached)</label>
+    </div>
+    {filtered.length>0&&<div className="lab-scanner-actions"><button onClick={()=>save(filtered.slice(0,60))}>Save all shown ({Math.min(filtered.length,60)}) to check later</button></div>}
     {!filtered.length?<p className="lab-empty">{busy?'Checking stocks…':'No setups in today’s session for the stocks checked. Outside market hours the latest session is shown only on its own day.'}</p>:
     <div className="lab-table-wrap"><table><thead><tr><th>Stock</th><th>Setup</th><th>Chart checks</th><th>Found</th><th>Entry / stop / target</th><th>Status when checked</th><th></th></tr></thead><tbody>
       {filtered.slice(0,60).map(h=>{const rec=byKind.get(h.kind),risk=h.entry!=null&&h.stop!=null?(h.entry-h.stop)/h.entry*100:null,ai=aiRank.get(h.symbol+'|'+h.kind);return <tr key={h.symbol+h.kind}>
@@ -117,10 +149,12 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk}:{rows:ScanR
         <td data-label="Chart checks">{h.tech?<><strong>{h.tech.score} of 5</strong><small>{h.tech.checks.join(' · ')||'None passed'}</small>{h.tech.rsi!=null&&<small>RSI {h.tech.rsi.toFixed(0)}</small>}</>:'—'}</td>
         <td data-label="Found" className="lab-nowrap">{time(h.at)} PKT<small>Rs {money(h.price)}</small></td>
         <td data-label="Entry / stop / target">{h.entry==null?<span>Watch only</span>:<>{money(h.entry)} / {money(h.stop)} / {money(h.target)}{risk!=null&&h.target!=null&&<small>Risk {risk.toFixed(1)}% · target +{((h.target/h.entry-1)*100).toFixed(1)}%</small>}</>}</td>
-        <td data-label="Status">{STATUS[h.status]}</td>
-        <td>{onAsk&&<button onClick={()=>onAsk(askOne(h))}>Ask AI</button>}</td>
+        <td data-label="Status">{STATUS[h.status]}{h.maxHigh!=null&&(h.entry!=null?<small><strong>{maxText(h.status,h.maxHigh,h.minLow??null,h.entry,h.target)}</strong></small>:<small>Highest so far {money(h.maxHigh)}</small>)}</td>
+        <td className="lab-setup-actions">{onTest&&h.entry!=null&&h.target!=null&&<button onClick={()=>onTest(rowBySymbol.get(h.symbol)!,h)}>Test this setup</button>}{onAsk&&<button onClick={()=>onAsk(askOne(h))}>Ask AI</button>}<button aria-pressed={savedIds.has(savedId(h))} onClick={()=>save([h])}>{savedIds.has(savedId(h))?'Saved ✓':'Save'}</button></td>
       </tr>;})}
     </tbody></table></div>}
+
+    <SavedSetups list={savedList} onChange={setSavedList} loadCandles={loadCandles} onChoose={onChoose}/>
 
     <h3>Track record</h3>
     <p className="lab-membership-help">{stocks?`${stocks} stocks, ${record.reduce((n,r)=>Math.max(n,r.days),0)} trading days so far.`:'No past sessions recorded yet. Finish a scan to start.'} Replayed on 5-minute candles: buy at the next candle’s open, stop checked before target, sold 5 minutes before the session ends if neither is hit, after typical PSX charges (0.15% commission, tax, CDC and exchange fees, 0.01% slippage). Capital gains tax is not included. R = the amount risked to the stop.</p>

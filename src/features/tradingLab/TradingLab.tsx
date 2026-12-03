@@ -165,6 +165,12 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
     setEntrySource(`${row.entry.fresh?'Observed':'Historical'} opening-range setup · ${when(row.entry.triggerAt!)} · range-low stop · ${row.entry.targetReview?targetSummary(row.entry.targetReview):'Target checks unavailable'}`);
     setTab('Trade plan');setMessage(sizePlan({...plan,symbol:row.symbol,...row.entry!.levels!}).skipReason?'Skipped setup opened for study. Review the reason below.':'Setup opened for practice. Check when it was confirmed and adjust the sample budget if you like.');
   }
+  /** A setup from the Intraday Scan other than the opening-range breakout: its own entry, stop and target. */
+  function reviewLevels(symbol:string,levels:{entry:number;stop:number;target:number},source:string){
+    choose(symbol);
+    setPlan(p=>({...p,symbol,...levels,feePct:plan.feePct,slipPct:plan.slipPct}));setTargetReview(null);setEntrySource(source);
+    setTab('Trade plan');setMessage(sizePlan({...plan,symbol,...levels}).skipReason?'Skipped setup opened for study. Review the reason below.':'Setup opened for practice. Check when it was found and adjust the sample budget if you like.');
+  }
   function submitSymbol(e:React.FormEvent){
     e.preventDefault();const s=symbolInput.trim().toUpperCase();
     if(!/^[A-Z][A-Z0-9.-]{0,11}$/.test(s)){setError('Enter a valid PSX symbol.');return;}
@@ -179,7 +185,7 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
   function practise(){
     if(sizing.errors.length||!onPractise)return;
     onPractise({id:crypto.randomUUID(),symbol:plan.symbol,quantity:sizing.quantity,price:plan.entry,
-      note:`From your Trading Lab plan: buy ${sizing.quantity.toLocaleString()} ${plan.symbol} at Rs. ${money(plan.entry)}. Practice Trading does not hold stop or exit orders, so watch your test stop (Rs. ${money(plan.stop)}) and test exit (Rs. ${money(plan.target)}) yourself.${note?` Note: ${note.slice(0,200)}`:''}`});
+      note:`From your Intraday Trading Lab plan: buy ${sizing.quantity.toLocaleString()} ${plan.symbol} at Rs. ${money(plan.entry)}. Practice Trading does not hold stop or exit orders, so watch your test stop (Rs. ${money(plan.stop)}) and test exit (Rs. ${money(plan.target)}) yourself.${note?` Note: ${note.slice(0,200)}`:''}`});
   }
   function deleteTicket(ticket:LabTicket){
     if(persist(deleteLabTicket(book,ticket.id))){setDeletedPlan({email,ticket});setMessage('');setError('');}
@@ -207,13 +213,13 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
   const insiderRows=research?.insiders?.records.filter(r=>r.symbol===symbol).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12)||[];
 
   const visibleTabs=tabs.filter(t=>t!=='Saved plans'||book.tickets.length>0||damaged);
-  const header=<header className="lab-header"><div><span className="lab-eyebrow"><Beaker size={14}/> PRACTICE SPACE</span><h1>PSX Trading Lab</h1><p>Practise intraday trading rules on PSX stocks with sample money: find a morning breakout, plan where you would get out, and see how the same rules did before.</p></div><span className="lab-badge">Education only</span></header>;
+  const header=<header className="lab-header"><div><span className="lab-eyebrow"><Beaker size={14}/> PRACTICE SPACE</span><h1>Intraday Trading Lab</h1><p>Practise intraday trading rules on PSX stocks with sample money: find a morning breakout, plan where you would get out, and see how the same rules did before.</p><a className="lab-guide-pdf" href="/guides/intraday-trading-lab-guide.pdf" target="_blank" rel="noopener noreferrer"><Download size={15}/> User guide (PDF): how to use the Lab and the best settings</a></div><span className="lab-badge">Education only</span></header>;
   const notice=<div className="lab-notice lab-disclaimer" role="note"><ShieldAlert size={20}/><span>{LAB_DISCLAIMER}</span></div>;
-  if(!acknowledged)return <section className="trading-lab" aria-label="PSX Trading Lab">{header}
+  if(!acknowledged)return <section className="trading-lab" aria-label="Intraday Trading Lab">{header}
     <article className="lab-panel lab-ack"><h2>Before you start</h2><p>{LAB_DISCLAIMER}</p><ul><li>Scans count rule checks on past prices. A match is something to study, not a signal to trade.</li><li>Levels, costs and results are estimates. Real fills, fees and taxes differ.</li><li>Past results do not predict future results.</li></ul><button className="lab-primary" onClick={()=>{try{localStorage.setItem(ACK_KEY,'1');}catch{/* Asked again next visit. */}setAcknowledged(true);}}>I understand, open the Lab</button></article>
   </section>;
 
-  return <section className="trading-lab" aria-label="PSX Trading Lab">
+  return <section className="trading-lab" aria-label="Intraday Trading Lab">
     {header}{notice}
     {(book.tickets.length>0||damaged)&&<WorkspaceDriveStatus connected={driveConnected} onConnect={onConnectDrive} onSync={()=>void cloud.sync()} state={cloud.state} pending={cloud.pending}/>}
     <LabGuide onChoose={setTab}/>
@@ -221,11 +227,11 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
     <LabMonitors items={monitor.items} onView={s=>{choose(s);setTab('Trade plan');}} onStop={monitor.stop} onStopAll={monitor.stopAll}/>
     {sessionNotice&&<p className="lab-warning" role="status">{sessionNotice}</p>}
     {dataErrors.map(e=><p key={e} className="lab-warning" role="status">{e}</p>)}
-    <div className="lab-tabs" role="tablist" aria-label="Trading Lab sections">{visibleTabs.map(t=><button key={t} type="button" role="tab" id={`lab-tab-${t}`} aria-selected={tab===t} onClick={()=>{setTab(t);setError('');setMessage('');}}>{t}{t==='Saved plans'&&<span>{book.tickets.length}</span>}</button>)}</div>
+    <div className="lab-tabs" role="tablist" aria-label="Intraday Trading Lab sections">{visibleTabs.map(t=><button key={t} type="button" role="tab" id={`lab-tab-${t}`} aria-selected={tab===t} onClick={()=>{setTab(t);setError('');setMessage('');}}>{t}{t==='Saved plans'&&<span>{book.tickets.length}</span>}</button>)}</div>
     {error&&<p className="lab-warning" role="alert">{error}</p>}{message&&<p className="lab-success" role="status">{message}</p>}
     {deletedPlan?.email===email&&<div className="lab-success lab-actions" role="status"><span>{deletedPlan.ticket.plan.symbol} test plan deleted.</span><button onClick={undoDelete}>Undo deletion</button></div>}
 
-    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup} onAsk={onAskAssistant}/></div>
+    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup} onPlanLevels={reviewLevels} onAsk={onAskAssistant}/></div>
     {tab==='Scanner'&&<>
       <section className="lab-app-panel lab-stock-chart" aria-label={`${symbol} stock chart`}><React.Suspense fallback={<p role="status">Loading stock chart…</p>}><StockChart key={symbol} symbol={symbol}/></React.Suspense></section><ScanExplainer kind={scanKind} onPlan={()=>setTab('Trade plan')}/>
     </>}

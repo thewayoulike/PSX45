@@ -198,7 +198,7 @@ export const functionDeclarations = [
   },
   {
     name: "get_intraday_setups",
-    description: "Latest Intraday Scan from Trading Lab: today's setups (opening-range breakout, volume surge, back above the day's average price, pullback after a strong open, near the upper limit, strong close for next day) with entry, stop and target, plus each setup type's track record (how often past signals reached target or stop first, average result after PSX charges, sample size). Call before summarizing or judging intraday setups; quote levels exactly and weigh each setup by its record.",
+    description: "Latest Intraday Scan from Intraday Trading Lab: today's setups (opening-range breakout, volume surge, back above the day's average price, pullback after a strong open, near the upper limit, strong close for next day) with entry, stop and target, plus each setup type's track record (how often past signals reached target or stop first, average result after PSX charges, sample size). Call before summarizing or judging intraday setups; quote levels exactly and weigh each setup by its record.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {
