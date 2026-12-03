@@ -1,7 +1,10 @@
 import { sizePlan, type Plan } from './engine';
 import {parseWorkflow,type WorkflowSnapshot} from './workflow';
+import {parseSavedSetup,newerSaved,trimSaved,type SavedSetup} from './savedSetups';
 export type LabTicket={id:string;createdAt:string;plan:Plan;quantity:number;sourceDate:string;note:string;entrySource?:string;workflow?:WorkflowSnapshot};
-export type LabBook={watchlist:string; tickets:LabTicket[];watchlistUpdatedAt?:string;deletedTicketIds?:string[]};
+export type LabBook={watchlist:string; tickets:LabTicket[];watchlistUpdatedAt?:string;deletedTicketIds?:string[];
+  /** Intraday Scan setups saved to check later. */savedSetups?:SavedSetup[];
+  /** Removed saved setups: id to time removed, so another device's copy does not bring them back. */deletedSaved?:Record<string,number>};
 export const DEFAULT_WATCHLIST='HBL, MEBL, OGDC, PPL, HUBC, FFC, LUCK, SYS';
 export const labKey=(email:string)=>'psx-trading-lab:v1:'+encodeURIComponent(email.trim().toLowerCase());
 export const LAB_CHANGED='psx-lab-changed';
@@ -52,7 +55,16 @@ export function parseLab(raw:any):LabBook{
     return {id:t.id,createdAt:t.createdAt,plan:{symbol:p.symbol,entry:p.entry,stop:p.stop,target:p.target,capital:p.capital,riskPct:p.riskPct,capPct:p.capPct,feePct:p.feePct,slipPct:p.slipPct,minRR:p.minRR,lot:p.lot,...optionalPlanFields(p)},quantity:t.quantity,sourceDate:t.sourceDate,note:t.note,...(t.entrySource===undefined?{}:{entrySource:t.entrySource}),...(t.workflow===undefined?{}:{workflow:parseWorkflow(t.workflow)})};
   }).sort((a:LabTicket,b:LabTicket)=>b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id));
   if(raw.watchlistUpdatedAt!==undefined&&!Number.isFinite(Date.parse(raw.watchlistUpdatedAt)))throw new Error('The saved watchlist date is invalid.');
-  return {watchlist:raw.watchlist,tickets:tickets.filter((ticket:LabTicket)=>!deleted.has(ticket.id)),...(raw.watchlistUpdatedAt?{watchlistUpdatedAt:raw.watchlistUpdatedAt}:{}),...(deletedTicketIds.length?{deletedTicketIds}:{})};
+  if(raw.deletedSaved!==undefined&&(!raw.deletedSaved||typeof raw.deletedSaved!=='object'||Array.isArray(raw.deletedSaved)||Object.values(raw.deletedSaved).some(v=>typeof v!=='number'||!Number.isFinite(v))))throw new Error('The removed saved-setups list is invalid. Your existing copies have been kept.');
+  if(raw.savedSetups!==undefined&&!Array.isArray(raw.savedSetups))throw new Error('The saved setups list is invalid. Your existing copies have been kept.');
+  // Keep the newest 500 removal markers; older removed setups are long past.
+  const deletedSaved=Object.fromEntries(Object.entries<number>(raw.deletedSaved||{}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,500).sort((a,b)=>a[0].localeCompare(b[0])));
+  const byId=new Map<string,SavedSetup>();
+  for(const item of (raw.savedSetups||[]).map(parseSavedSetup)){const old=byId.get(item.id);byId.set(item.id,old?newerSaved(old,item):item);}
+  // A setup saved again after it was removed has a newer save time and stays.
+  const savedSetups=trimSaved([...byId.values()].filter(s=>!(deletedSaved[s.id]>=s.savedAt)));
+  return {watchlist:raw.watchlist,tickets:tickets.filter((ticket:LabTicket)=>!deleted.has(ticket.id)),...(raw.watchlistUpdatedAt?{watchlistUpdatedAt:raw.watchlistUpdatedAt}:{}),...(deletedTicketIds.length?{deletedTicketIds}:{}),
+    ...(savedSetups.length?{savedSetups}:{}),...(Object.keys(deletedSaved).length?{deletedSaved}:{})};
 }
 export function mergeLabs(...books:LabBook[]):LabBook{
   const valid=books.map(parseLab), tickets=new Map<string,LabTicket>();
@@ -71,7 +83,15 @@ export function mergeLabs(...books:LabBook[]):LabBook{
     tickets.set(ticket.id,ticket);
   }
   const newest=[...valid].sort((a,b)=>(b.watchlistUpdatedAt||'').localeCompare(a.watchlistUpdatedAt||'')||a.watchlist.localeCompare(b.watchlist))[0];
-  return parseLab({...newest,tickets:[...tickets.values()],deletedTicketIds});
+  const deletedSaved:Record<string,number>={};
+  for(const book of valid)for(const [id,at] of Object.entries(book.deletedSaved||{}))deletedSaved[id]=Math.max(deletedSaved[id]??0,at);
+  return parseLab({...newest,tickets:[...tickets.values()],deletedTicketIds,savedSetups:valid.flatMap(book=>book.savedSetups||[]),deletedSaved});
+}
+/** Replace the saved setups; ones no longer in the list are marked removed so other devices drop them too. */
+export function withSavedSetups(book:LabBook,list:SavedSetup[],now=Date.now()):LabBook{
+  const valid=parseLab(book),keep=new Set(list.map(s=>s.id)),deletedSaved={...(valid.deletedSaved||{})};
+  for(const s of valid.savedSetups||[])if(!keep.has(s.id))deletedSaved[s.id]=Math.max(now,s.savedAt);
+  return parseLab({...valid,savedSetups:list,deletedSaved});
 }
 export function deleteLabTicket(book:LabBook,id:string):LabBook{
   const valid=parseLab(book);

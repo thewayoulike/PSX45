@@ -1,6 +1,6 @@
 // Setups the user saves from the Intraday Scan, checked later against what the stock actually did.
 import {intradaySegments,pktDay,standardBand,walkTrade,netReturn,DEFAULT_PLAN,type Bar} from './engine';
-import type {SetupKind} from './intradaySetups';
+import {SETUP_KINDS,type SetupKind} from './intradaySetups';
 
 const FIVE=300000;
 export type SavedResult={
@@ -16,21 +16,44 @@ export type SavedResult={
 export type SavedSetup={id:string;symbol:string;name:string;kind:SetupKind;day:string;at:number;price:number;
   entry:number|null;stop:number|null;target:number|null;note:string;savedAt:number;result?:SavedResult};
 
-const KEY='psx-lab-saved-setups:v1',MAX=300;
+// Saved setups live in the Lab record (synced to Google Drive with saved plans). This key is the
+// older browser-only copy, moved into the Lab record once and then removed.
+const LEGACY_KEY='psx-lab-saved-setups:v1';
+export const MAX_SAVED=300;
 export const savedId=(s:Pick<SavedSetup,'symbol'|'kind'|'day'>)=>`${s.day}|${s.symbol}|${s.kind}`;
-export function readSaved():SavedSetup[]{
-  try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(raw)?raw.filter(x=>x&&typeof x.symbol==='string'&&typeof x.at==='number'):[];}catch{return [];}
+export function readLegacySaved():SavedSetup[]{
+  try{const raw=JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]');if(!Array.isArray(raw))return [];
+    return raw.flatMap(x=>{try{return [parseSavedSetup(x)];}catch{return [];}});}catch{return [];}
 }
-export function writeSaved(list:SavedSetup[]){
-  const kept=[...list].sort((a,b)=>b.savedAt-a.savedAt).slice(0,MAX);
-  try{localStorage.setItem(KEY,JSON.stringify(kept));}catch{/* storage full: kept for this visit */}
-  return kept;
-}
+export function clearLegacySaved(){try{localStorage.removeItem(LEGACY_KEY);}catch{/* nothing to clear */}}
+/** Newest first, at most MAX_SAVED. */
+export const trimSaved=(list:SavedSetup[])=>[...list].sort((a,b)=>b.savedAt-a.savedAt||a.id.localeCompare(b.id)).slice(0,MAX_SAVED);
 /** Add setups, replacing an earlier save of the same stock, setup and day. */
 export function addSaved(list:SavedSetup[],items:Omit<SavedSetup,'id'|'savedAt'>[],now=Date.now()){
   const map=new Map(list.map(s=>[s.id,s]));
   for(const item of items){const id=savedId(item);map.set(id,{...item,id,savedAt:map.get(id)?.savedAt??now});}
-  return writeSaved([...map.values()]);
+  return trimSaved([...map.values()]);
+}
+
+const OUTCOMES=new Set(['target','stop','close','locked','limit','no_limit','pending','no_data']);
+const isNum=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
+const bad=():never=>{throw new Error('A saved setup could not be read. Your existing copies have been kept.');};
+const level=(v:unknown)=>v==null?null:isNum(v)?v:bad();
+/** Strict check for a saved setup from this browser or Google Drive. A broken result is dropped (it can be checked again). */
+export function parseSavedSetup(x:any):SavedSetup{
+  if(!x||typeof x.id!=='string'||!x.id||typeof x.symbol!=='string'||!/^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(x.symbol)||!SETUP_KINDS.includes(x.kind)
+    ||typeof x.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.day)||!isNum(x.at)||!isNum(x.price)||x.price<=0||!isNum(x.savedAt))bad();
+  const r=x.result;
+  const result=r&&typeof r==='object'&&OUTCOMES.has(r.outcome)&&isNum(r.checkedAt)?{...r} as SavedResult:undefined;
+  return {id:x.id,symbol:x.symbol,name:typeof x.name==='string'?x.name:x.symbol,kind:x.kind,day:x.day,at:x.at,price:x.price,
+    entry:level(x.entry),stop:level(x.stop),target:level(x.target),note:typeof x.note==='string'?x.note:'',savedAt:x.savedAt,...(result?{result}:{})};
+}
+/** Two copies of one saved setup (two devices): keep the one checked most recently. */
+export function newerSaved(a:SavedSetup,b:SavedSetup){
+  const ca=a.result?.checkedAt??0,cb=b.result?.checkedAt??0;
+  if(ca!==cb)return cb>ca?b:a;
+  const ja=JSON.stringify(a),jb=JSON.stringify(b);
+  return jb.length>ja.length||(jb.length===ja.length&&jb>ja)?b:a;
 }
 
 const r2=(n:number)=>Math.round(n*100)/100;

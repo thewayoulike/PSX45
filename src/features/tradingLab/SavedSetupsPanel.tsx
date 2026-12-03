@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import type {Bar} from './engine';
 import {SETUP_INFO} from './intradaySetups';
-import {evaluateSaved,savedSummary,writeSaved,type SavedSetup,type SavedResult} from './savedSetups';
+import {evaluateSaved,savedSummary,type SavedSetup,type SavedResult} from './savedSetups';
 
 const money=(n:number|null|undefined)=>n==null?'—':n.toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const when=(t:number)=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' PKT';
@@ -38,15 +38,15 @@ export function SavedSetups({list,onChange,loadCandles,onChoose}:{list:SavedSetu
         });
       }catch{failed.push(symbol);}
     }
-    onChange(writeSaved(next));setBusy('');
+    onChange(next);setBusy('');
     if(failed.length)setError(`Could not load candles for ${failed.join(', ')}. Try again shortly.`);
   }
-  const remove=(id:string)=>onChange(writeSaved(list.filter(s=>s.id!==id)));
-  const clearChecked=()=>onChange(writeSaved(list.filter(s=>!s.result||['pending','no_data'].includes(s.result.outcome))));
+  const remove=(id:string)=>onChange(list.filter(s=>s.id!==id));
+  const clearChecked=()=>onChange(list.filter(s=>!s.result||['pending','no_data'].includes(s.result.outcome)));
 
   return <div className="lab-saved-setups">
     <h3>Saved setups: what really happened</h3>
-    <p className="lab-membership-help">Press <strong>Save</strong> on any setup (or <strong>Save all shown</strong>). Later, even the next day, press <strong>Check what happened</strong>: the app loads the real 5-minute candles after the moment you saved and shows whether the target or the stop came first, the highest and lowest price afterwards, the day’s close and the latest price. Buying is assumed at the next candle’s open; results are after typical PSX charges. Check within about a month, while PSX still publishes those candles. Saved setups stay in this browser.</p>
+    <p className="lab-membership-help">Press <strong>Save</strong> on any setup (or <strong>Save all shown</strong>). Later, even the next day, press <strong>Check what happened</strong>: the app loads the real 5-minute candles after the moment you saved and shows whether the target or the stop came first, the highest and lowest price afterwards, the day’s close and the latest price. Buying is assumed at the next candle’s open; results are after typical PSX charges. Check within about a month, while PSX still publishes those candles. Saved setups are kept with your saved plans and backed up to your Google Drive (when Drive is connected), so they also appear on your other devices.</p>
     {!list.length?<p className="lab-empty">Nothing saved yet.</p>:<>
       <div className="lab-scanner-actions">
         <button className="lab-primary" disabled={!!busy||!loadCandles} onClick={()=>void check(list)}>{busy||`Check what happened (${list.length})`}</button>

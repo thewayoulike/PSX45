@@ -23,6 +23,8 @@ import {visibleInterval} from '../../utils/visibleInterval';
 import {eventsNear,eventOnDay,relativeDay,type StockEvent} from './events';
 import {labData,safeUrl,type CandleSet,type LabData,type Research} from './data';
 import {BACKUP_SOURCE} from './sessionBackup';
+import {readLegacySaved,clearLegacySaved} from './savedSetups';
+import {withSavedSetups} from './storage';
 import {readLab,writeLab,mergeLabs,deleteLabTicket,restoreLabTicket,readLabRaw,isLabDamaged,labKey,LAB_CHANGED,type LabBook,type LabTicket} from './storage';
 import {useLabDrive} from './useLabDrive';
 import {WorkspaceDriveStatus} from '../../components/WorkspaceDriveStatus';
@@ -46,6 +48,8 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
   const [acknowledged,setAcknowledged]=useState(readAck);
   // Plans saved under a different Google account than the sign-in account stay visible: merge them once.
   useState(()=>{try{if(altEmail&&email&&altEmail.toLowerCase()!==email.toLowerCase()){const other=readLab(altEmail);if(other.tickets.length&&!isLabDamaged(altEmail)&&!isLabDamaged(email))writeLab(email,mergeLabs(readLab(email),other));}}catch{/* Both copies are kept unchanged. */}return null;});
+  // Setups saved before they synced to Drive were kept in this browser only: move them into the Lab record once.
+  useState(()=>{try{const legacy=readLegacySaved();if(legacy.length&&email&&!isLabDamaged(email)){const own=readLab(email);writeLab(email,mergeLabs(own,{...own,savedSetups:legacy}));}if(email&&!isLabDamaged(email))clearLegacySaved();}catch{/* The old copy is kept. */}return null;});
   const cloud=useLabDrive(email,driveConnected);
   const [tab,setTab]=useState<Tab>('Scanner'),[book,setBook]=useState<LabBook>(()=>readLab(email)),[damaged]=useState(()=>isLabDamaged(email));
   const [scanKind,setScanKind]=useState<ScanKind>('intraday');
@@ -232,7 +236,7 @@ export function TradingLab({email,altEmail,data=labData,driveConnected=false,onC
     {error&&<p className="lab-warning" role="alert">{error}</p>}{message&&<p className="lab-success" role="status">{message}</p>}
     {deletedPlan?.email===email&&<div className="lab-success lab-actions" role="status"><span>{deletedPlan.ticket.plan.symbol} test plan deleted.</span><button onClick={undoDelete}>Undo deletion</button></div>}
 
-    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup} onPlanLevels={reviewLevels} onAsk={onAskAssistant}/></div>
+    <div hidden={tab!=='Scanner'}><LabScanner key={email} data={data} onKind={setScanKind} costs={plan} onCosts={costs=>setPlan(p=>({...p,...costs}))} holdings={holdings} holdingsLabel={holdingsLabel} watchlist={appWatchlist} onOpenWatchlist={onOpenWatchlist} canScan={canScan} onChoose={choose} onPlan={reviewSetup} onPlanLevels={reviewLevels} onAsk={onAskAssistant} savedSetups={book.savedSetups} onSavedSetups={list=>persist(withSavedSetups(book,list))}/></div>
     {tab==='Scanner'&&<>
       <section className="lab-app-panel lab-stock-chart" aria-label={`${symbol} stock chart`}><React.Suspense fallback={<p role="status">Loading stock chart…</p>}><StockChart key={symbol} symbol={symbol}/></React.Suspense></section><ScanExplainer kind={scanKind} onPlan={()=>setTab('Trade plan')}/>
     </>}

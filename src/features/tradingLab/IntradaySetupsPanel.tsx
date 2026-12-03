@@ -3,7 +3,7 @@ import type {ScanRow} from './scanner';
 import {pktDay} from './engine';
 import type {Bar} from './engine';
 import {SavedSetups,maxText} from './SavedSetupsPanel';
-import {readSaved,addSaved,savedId,type SavedSetup} from './savedSetups';
+import {addSaved,savedId,type SavedSetup} from './savedSetups';
 import {matchesResultGroup,RESULT_GROUPS,type ResultGroup} from './resultGroups';
 import {getGeminiConfig} from '../../services/geminiConfig';
 import {SETUP_INFO,SETUP_KINDS,MIN_SIGNALS,summarizeRecord,recordByScore,readRecord,mergeRecord,saveRecord,recordOutcomes,recordStocks,
@@ -37,11 +37,11 @@ const byQuality=(a:Hit,b:Hit)=>Number(LIVE.has(b.status))-Number(LIVE.has(a.stat
  * More intraday setups from the same scan, each with its own track record, chart checks,
  * an AI ranking that is itself graded, and AI summaries through the assistant.
  */
-export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldSymbols=new Set<string>(),holdingsLabel='Selected portfolio',loadCandles}:{rows:ScanRow[];busy:boolean;scope:string;onChoose:(symbol:string)=>void;onAsk?:(prompt:string)=>void;
+export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldSymbols=new Set<string>(),holdingsLabel='Selected portfolio',loadCandles,saved:savedList=[],onSaved}:{saved?:SavedSetup[];onSaved?:(list:SavedSetup[])=>void;rows:ScanRow[];busy:boolean;scope:string;onChoose:(symbol:string)=>void;onAsk?:(prompt:string)=>void;
   onTest?:(row:ScanRow,hit:Hit)=>void;heldSymbols?:ReadonlySet<string>;holdingsLabel?:string;loadCandles?:(symbol:string)=>Promise<{bars:Bar[]}>}){
-  const [savedList,setSavedList]=useState<SavedSetup[]>(readSaved);
+  const setSavedList=(list:SavedSetup[])=>onSaved?.(list);
   const savedIds=new Set(savedList.map(x=>x.id));
-  const save=(items:Hit[])=>setSavedList(old=>addSaved(old,items.map(h=>({symbol:h.symbol,name:h.name,kind:h.kind,day:h.day,at:h.at,price:h.price,entry:h.entry,stop:h.stop,target:h.target,note:h.note}))));
+  const save=(items:Hit[])=>setSavedList(addSaved(savedList,items.map(h=>({symbol:h.symbol,name:h.name,kind:h.kind,day:h.day,at:h.at,price:h.price,entry:h.entry,stop:h.stop,target:h.target,note:h.note}))));
   const [sector,setSector]=useState(''),[group,setGroup]=useState<ResultGroup>(''),[liveOnly,setLiveOnly]=useState(false);
   const rowBySymbol=useMemo(()=>new Map(rows.map(r=>[r.symbol,r])),[rows]);
   const [kind,setKind]=useState<SetupKind|''>('');
