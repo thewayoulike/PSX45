@@ -6,6 +6,7 @@ import {SavedSetups,maxText} from './SavedSetupsPanel';
 import {addSaved,savedId,type SavedSetup} from './savedSetups';
 import {matchesResultGroup,RESULT_GROUPS,type ResultGroup} from './resultGroups';
 import {getGeminiConfig} from '../../services/geminiConfig';
+import {getGroqApiKey,getDeepSeekApiKey,chromeAiStatus} from '../../services/aiBackup';
 import {SETUP_INFO,SETUP_KINDS,MIN_SIGNALS,summarizeRecord,recordByScore,readRecord,mergeRecord,saveRecord,recordOutcomes,recordStocks,
   saveIntradaySummary,formatIntradayForAgent,readAiRankings,saveAiRanking,gradeAiPicks,
   type SetupKind,type SetupHit,type PastOutcome,type AiRanking,type IntradaySummary} from './intradaySetups';
@@ -48,7 +49,10 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldS
   const [stored,setStored]=useState(readRecord);
   const [rankings,setRankings]=useState(readAiRankings);
   const [ranking,setRanking]=useState<AiRanking|null>(()=>readAiRankings().find(r=>r.day===pktDay(Date.now()))??null);
-  const [ranking_busy,setRankingBusy]=useState(false),[rankError,setRankError]=useState('');
+  const [ranking_busy,setRankingBusy]=useState(false),[rankError,setRankError]=useState(''),[rankNote,setRankNote]=useState('');
+  // Any AI will do: the user's Gemini, Groq or OpenRouter (DeepSeek) key, or Chrome's built-in AI on this computer.
+  const [aiReady,setAiReady]=useState(()=>!!getGeminiConfig().key||!!getGroqApiKey()||!!getDeepSeekApiKey());
+  useEffect(()=>{if(!aiReady)void chromeAiStatus().then(s=>{if(s!=='no')setAiReady(true);});},[aiReady]);
   const saved=useRef('');
 
   const hits=useMemo<Hit[]>(()=>rows.flatMap(rowHits).sort(byQuality),[rows]);
@@ -71,7 +75,7 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldS
   },[busy,rows]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function rankWithAi(){
-    setRankingBusy(true);setRankError('');
+    setRankingBusy(true);setRankError('');setRankNote('');
     try{
       const {rankIntradaySetups}=await import('../../services/gemini');
       const result=await rankIntradaySetups(formatIntradayForAgent(summary()));
@@ -81,7 +85,7 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldS
         .sort((a,b)=>a.rank-b.rank).map((p,i)=>({...p,rank:i+1}));
       if(!picks.length)throw new Error('The AI did not return any setups from this scan. Try again.');
       const next:AiRanking={day:pktDay(Date.now()),at:new Date().toISOString(),model:result.model,overview:result.overview,picks};
-      setRanking(next);setRankings(saveAiRanking(next));
+      setRanking(next);setRankings(saveAiRanking(next));setRankNote(result.note||'');
     }catch(e){setRankError(e instanceof Error?e.message:'AI ranking failed.');}
     finally{setRankingBusy(false);}
   }
@@ -91,7 +95,7 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldS
   const sectors=[...new Set(hits.map(h=>h.sector))].sort();
   const filtered=hits.filter(h=>(!kind||h.kind===kind)&&(!sector||h.sector===sector)&&(!liveOnly||LIVE.has(h.status))&&(!group||matchesResultGroup(rowBySymbol.get(h.symbol)!,group,heldSymbols))).sort((a,b)=>(aiRank.get(a.symbol+'|'+a.kind)?.rank??99)-(aiRank.get(b.symbol+'|'+b.kind)?.rank??99)||byQuality(a,b));
   const counts=new Map(SETUP_KINDS.map(k=>[k,hits.filter(h=>h.kind===k).length]));
-  const stocks=recordStocks(stored),hasKey=!!getGeminiConfig().key;
+  const stocks=recordStocks(stored),hasKey=aiReady||!!getGeminiConfig().key||!!getGroqApiKey()||!!getDeepSeekApiKey();
   if(!rows.length)return null;
 
   const summaryPrompt=`Summarize my latest Intraday Scan in Intraday Trading Lab (${scope}) using get_intraday_setups. Start with the track record: which setup types have reached their target first most often, with the number of past signals, which have been weak or have too few signals to judge, and whether setups passing more chart checks have done better. Then pick the 3–6 best current setups, favouring setup types with a good record, more chart checks passed, rising volume and room below the upper limit. For each give: symbol, setup, time found, entry, stop with %, target with %, chart checks passed, why it qualified and its risks. Finish with a short table and what to watch for the rest of the session. Use the levels exactly as given and never promise a result.`;
@@ -101,11 +105,12 @@ export function IntradaySetupsPanel({rows,busy,scope,onChoose,onAsk,onTest,heldS
     <div className="lab-panel-heading"><div><span className="lab-eyebrow">AI · RANKED AND TESTED</span><h2>Intraday Scan</h2>
       <p>Besides the opening-range breakout, the scan looks for a volume surge, a move back above the day’s average price, a pullback after a strong open, stocks near the upper limit, and strong closes for next-day trades. Each setup gets five chart checks, the AI can rank them, and every past signal is replayed so you can see what actually worked.</p></div>
       <div className="lab-setup-ai-buttons">
-        <button className="lab-primary" disabled={busy||ranking_busy||!hits.length||!hasKey} onClick={()=>void rankWithAi()} title={hasKey?'':'Add a Gemini API key in Settings → API Keys'}>{ranking_busy?'AI is ranking…':'✨ Rank with AI'}</button>
+        <button className="lab-primary" disabled={busy||ranking_busy||!hits.length||!hasKey} onClick={()=>void rankWithAi()} title={hasKey?'':'Add a free Gemini, Groq or OpenRouter key in Settings → API Keys'}>{ranking_busy?'AI is ranking…':'✨ Rank with AI'}</button>
         {onAsk&&<button disabled={busy} onClick={()=>onAsk(summaryPrompt)}>Summarize with AI</button>}
       </div></div>
-    {!hasKey&&<p className="lab-membership-help">AI ranking needs a Gemini API key (Settings → API Keys). Everything else here works without it.</p>}
+    {!hasKey&&<p className="lab-membership-help">AI ranking needs an AI: add a free Gemini key (main), or a Groq or OpenRouter key as a free backup, in Settings → API Keys, or open the app in Chrome on a computer to use Chrome’s built-in AI. Everything else here works without it.</p>}
     {rankError&&<p className="lab-warning" role="alert">{rankError}</p>}
+    {rankNote&&<p className="lab-membership-help">{rankNote}</p>}
 
     <details className="lab-advanced"><summary>How to use this</summary>
       <ol>

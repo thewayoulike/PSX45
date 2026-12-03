@@ -6,6 +6,7 @@ import {
   Sparkles, Send, Loader2, Key, Trash2, Wrench, AlertCircle, User as UserIcon
 } from 'lucide-react';
 import { useFreemium } from './FreemiumContext';
+import { getGroqApiKey, getDeepSeekApiKey, chromeAiStatus } from '../services/aiBackup';
 import { consumeDailyQuota } from '../utils/freemiumQuotas';
 
 interface Props {
@@ -86,6 +87,10 @@ export const AiAgent: React.FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Usable with a Gemini key, or the backups: Groq, DeepSeek (OpenRouter key), Chrome's built-in AI.
+  const [chromeAi, setChromeAi] = useState(false);
+  useEffect(() => { void chromeAiStatus().then(s => setChromeAi(s !== 'no')); }, []);
+  const aiReady = !!apiKey || !!getGroqApiKey() || !!getDeepSeekApiKey() || chromeAi;
 
   const ctx = useMemo(
     () => ({ holdings, stats, realizedTrades, transactions }),
@@ -115,7 +120,7 @@ export const AiAgent: React.FC<Props> = ({
     setActiveTool(null);
     try {
       const res = await runAgent(apiKey, history, q, ctx, (tool) => setActiveTool(tool));
-      setMessages(prev => [...prev, { role: 'model', text: res.text, toolsUsed: Array.from(new Set(res.toolsUsed)) }]);
+      setMessages(prev => [...prev, { role: 'model', text: res.text, toolsUsed: Array.from(new Set(res.toolsUsed)), via: res.via }]);
     } catch (e: any) {
       setError(e?.message || 'Something went wrong.');
     } finally {
@@ -130,11 +135,11 @@ export const AiAgent: React.FC<Props> = ({
       seedSent.current = false;
       return;
     }
-    if (!apiKey || seedSent.current) return;
+    if (!aiReady || seedSent.current) return;
     seedSent.current = true;
     onSeedPromptConsumed?.();
     void send(seedPrompt);
-  }, [seedPrompt, apiKey, send, onSeedPromptConsumed]);
+  }, [seedPrompt, aiReady, send, onSeedPromptConsumed]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); }
@@ -143,16 +148,17 @@ export const AiAgent: React.FC<Props> = ({
   const card = "bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800/60 shadow-card dark:shadow-card-dark";
 
   /* ---------------- no API key ---------------- */
-  if (!apiKey) {
+  if (!aiReady) {
     return (
       <div className={`${card} p-10 text-center`}>
         <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
           <Key size={26} />
         </div>
-        <h3 className="text-lg font-display font-black text-slate-800 dark:text-white mb-2">Add a Gemini API key to use the assistant</h3>
+        <h3 className="text-lg font-display font-black text-slate-800 dark:text-white mb-2">Add a free AI key to use the assistant</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
-          The assistant runs on your own Google Gemini key, so usage is billed to your account and your
-          portfolio data never passes through anyone else's server. Gemini's free tier is plenty for this.
+          The assistant runs on your own free AI key, so it costs you nothing and your portfolio data never passes
+          through our server. Add a Google Gemini key (main) and, if you like, a Groq key and an OpenRouter key (free
+          models, including DeepSeek when it's free) as backups for when Gemini is busy or out of free use. On a computer, Chrome's built-in AI can also answer simple questions with no key.
         </p>
         {onOpenApiKeys && (
           <button onClick={onOpenApiKeys} className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold px-5 py-2.5 rounded-xl text-sm hover:opacity-90 transition-opacity">
@@ -248,6 +254,7 @@ export const AiAgent: React.FC<Props> = ({
                 <div className="text-slate-600 dark:text-slate-300">
                   <RichText text={m.text} />
                 </div>
+                {m.via && <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">{m.via}</p>}
               </div>
             </div>
           )

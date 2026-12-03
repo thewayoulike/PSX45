@@ -92,6 +92,7 @@ import { roundFundNav, roundFundUnits, fmtFundUnits } from '../utils/fundFormat'
 import { fundAvgForCost } from '../utils/fundFormat';
 import { todayPK } from '../utils/dates';
 import { setGeminiApiKey } from '../services/geminiConfig';
+import { setGroqApiKey, setDeepSeekApiKey } from '../services/aiBackup';
 import {
   Edit3, Plus, Trash2, PlusCircle, X, RefreshCw, Loader2, Coins,
   Pencil, Layers, ChevronDown, CheckSquare, Square, Menu,
@@ -537,6 +538,10 @@ const App: React.FC = () => {
   });
 
   const [userApiKey, setUserApiKey] = useState<string>(() => startEmpty ? '' : (localStorage.getItem('psx_gemini_api_key') || ''));
+  // Backup AI key (Groq). Kept like the Gemini key: on this device and in the user's Drive backup.
+  const [groqKey, setGroqKey] = useState<string>(() => { const k = startEmpty ? '' : (localStorage.getItem('psx_groq_api_key') || ''); setGroqApiKey(k || null); return k; });
+  // Third backup: the user's free OpenRouter key, used only for free DeepSeek models.
+  const [deepseekKey, setDeepseekKey] = useState<string>(() => { const k = startEmpty ? '' : (localStorage.getItem('psx_deepseek_api_key') || ''); setDeepSeekApiKey(k || null); return k; });
 
   const [holdings, setHoldings] = useState<Holding[]>([]);
   const scanHoldings = useMemo(() => holdingScanSymbols(holdings), [holdings]);
@@ -635,6 +640,10 @@ const App: React.FC = () => {
       setDashboardLayouts({ ...DEFAULT_LAYOUTS_BY_TYPE });
       setUserApiKey('');
       setGeminiApiKey(null);
+      setGroqKey('');
+      setGroqApiKey(null);
+      setDeepseekKey('');
+      setDeepSeekApiKey(null);
       setDriveUser(null);
       setGoogleSheetId(null);
       setSbUser(null);
@@ -844,6 +853,16 @@ const App: React.FC = () => {
               setGeminiApiKey(cloudData.geminiApiKey);
               try { localStorage.setItem('psx_gemini_api_key', cloudData.geminiApiKey); } catch { /* Full storage must not stop the restore. */ }
           }
+          if (cloudData.groqApiKey) {
+              setGroqKey(cloudData.groqApiKey);
+              setGroqApiKey(cloudData.groqApiKey);
+              try { localStorage.setItem('psx_groq_api_key', cloudData.groqApiKey); } catch { /* Full storage must not stop the restore. */ }
+          }
+          if (cloudData.deepseekApiKey) {
+              setDeepseekKey(cloudData.deepseekApiKey);
+              setDeepSeekApiKey(cloudData.deepseekApiKey);
+              try { localStorage.setItem('psx_deepseek_api_key', cloudData.deepseekApiKey); } catch { /* Full storage must not stop the restore. */ }
+          }
           if (cloudData.marketPanels) applyDrivePanelCache(cloudData.marketPanels);
           // Ignore legacy scraper keys in old Drive backups — Gemini only.
           if (cloudData.chartSettings) {
@@ -904,8 +923,12 @@ const App: React.FC = () => {
               setPerformanceHistory({}); setFairValueCache({}); setWatchlist([]);
               setUserApiKey('');
               setGeminiApiKey(null);
+              setGroqKey('');
+              setGroqApiKey(null);
+              setDeepseekKey('');
+              setDeepSeekApiKey(null);
               try {
-                  ['psx_transactions', 'psx_portfolios', 'psx_current_portfolio_id', 'psx_gemini_api_key', 'psx_scraping_api_key', 'psx_webscraping_ai_key'].forEach(k => localStorage.removeItem(k));
+                  ['psx_transactions', 'psx_portfolios', 'psx_current_portfolio_id', 'psx_gemini_api_key', 'psx_groq_api_key', 'psx_deepseek_api_key', 'psx_scraping_api_key', 'psx_webscraping_ai_key'].forEach(k => localStorage.removeItem(k));
               } catch { /* ignore */ }
           }
           loadedEmailRef.current = user.email;
@@ -952,10 +975,16 @@ const App: React.FC = () => {
       return () => { cleanup(); setDriveSessionExpiredHandler(null); };
   }, []);
 
-  const handleSaveApiKey = (geminiKey: string) => {
+  const handleSaveApiKey = (geminiKey: string, groq: string = groqKey, deepseek: string = deepseekKey) => {
       setUserApiKey(geminiKey);
       setGeminiApiKey(geminiKey);
+      setGroqKey(groq);
+      setGroqApiKey(groq || null);
+      setDeepseekKey(deepseek);
+      setDeepSeekApiKey(deepseek || null);
       try { localStorage.setItem('psx_gemini_api_key', geminiKey); } catch { /* Kept in memory and in the Drive backup. */ }
+      try { if (groq) localStorage.setItem('psx_groq_api_key', groq); else localStorage.removeItem('psx_groq_api_key'); } catch { /* Kept in memory and in the Drive backup. */ }
+      try { if (deepseek) localStorage.setItem('psx_deepseek_api_key', deepseek); else localStorage.removeItem('psx_deepseek_api_key'); } catch { /* Kept in memory and in the Drive backup. */ }
       // The autosave effect writes the complete snapshot, including this key.
   };
 
@@ -1733,6 +1762,8 @@ const App: React.FC = () => {
       brokers, sectorOverrides, scannerState, performanceHistory, fairValueCache, watchlist,
       dashboardLayouts, dashboardLayout: dashboardLayouts.PSX, fundCatalog,
       geminiApiKey: userApiKey,
+      groqApiKey: groqKey,
+      deepseekApiKey: deepseekKey,
       chartSettings: loadChartSettings(),
       savedChartProjections: loadSavedProjections(),
       marketPanels: exportPanelCacheForDrive(),
@@ -1880,7 +1911,7 @@ const App: React.FC = () => {
           }, 3000);
           return () => { clearTimeout(timer); cloudRevision.current++; };
       }
-  }, [transactions, portfolios, currentPortfolioId, manualPriceEditTick, brokers, sectorOverrides, fundCatalog, scannerState, performanceHistory, fairValueCache, watchlist, dashboardLayouts, driveUser, userApiKey, chartSettingsTick, cloudRetryTick, panelCacheTick, sbApproved, sbChecking, isAuthChecking, sbUser, localOnlyEmail]);
+  }, [transactions, portfolios, currentPortfolioId, manualPriceEditTick, brokers, sectorOverrides, fundCatalog, scannerState, performanceHistory, fairValueCache, watchlist, dashboardLayouts, driveUser, userApiKey, groqKey, deepseekKey, chartSettingsTick, cloudRetryTick, panelCacheTick, sbApproved, sbChecking, isAuthChecking, sbUser, localOnlyEmail]);
 
   useEffect(() => {
       const { holdings: finalHoldings, realizedTrades: tempRealized } = computeHoldings({ portfolioTransactions, fundCatalog, sectorOverrides, portfolios, currentPortfolioId, manualPrices, priceTimestamps });
@@ -2278,7 +2309,7 @@ const App: React.FC = () => {
              onCloudRetry={() => isReadyToSave.current ? setCloudRetryTick(t => t + 1) : window.location.reload()}
              onDownloadPending={downloadPendingCloudBackup}
              onLoadCloud={() => void handleLoadLatestCloud('load')}
-             hasApiKeys={!!userApiKey}
+             hasApiKeys={!!userApiKey || !!groqKey || !!deepseekKey}
           />
 
           <div className={`app-page-scroll flex-1 min-w-0 flex flex-col relative z-10 ${isChartsView ? 'overflow-hidden min-h-0' : 'overflow-y-auto'}`}>
@@ -2912,6 +2943,8 @@ const App: React.FC = () => {
           isOpen={showApiKeyManager}
           onClose={() => setShowApiKeyManager(false)}
           apiKey={userApiKey}
+          groqKey={groqKey}
+          deepseekKey={deepseekKey}
           onSave={handleSaveApiKey}
           isDriveConnected={!!driveUser}
       />

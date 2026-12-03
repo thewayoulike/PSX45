@@ -3,8 +3,8 @@ import { PORTFOLIO_HISTORY_PREFIX } from './portfolioHistoryCache';
 // Active portfolio caches are account-scoped. Archive before changing owners;
 // authentication tokens and other accounts' pending saves are never archived here.
 // API keys are restored from the account's own Drive backup, so archives never need them.
-const SECRET_KEYS = new Set(['psx_gemini_api_key', 'psx_scraping_api_key', 'psx_webscraping_ai_key']);
-const SECRET_FIELDS = ['geminiApiKey', 'scrapingApiKey', 'webScrapingAIKey'];
+const SECRET_KEYS = new Set(['psx_gemini_api_key', 'psx_groq_api_key', 'psx_deepseek_api_key', 'psx_scraping_api_key', 'psx_webscraping_ai_key']);
+const SECRET_FIELDS = ['geminiApiKey', 'groqApiKey', 'deepseekApiKey', 'scrapingApiKey', 'webScrapingAIKey'];
 
 /** Remove API keys from a recovery copy's JSON, leaving the portfolio data intact. */
 export function stripSecrets(raw: string): string {

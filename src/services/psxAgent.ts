@@ -8,6 +8,7 @@ import { computeSignal, computeTradePlan } from '../utils/indicators';
 import { formatDailyScanForAgent, loadDailyScan } from './scanBot';
 import { formatIntradayForAgent, loadIntradaySummary } from '../features/tradingLab/intradaySetups';
 import { executePsxTool, psxToolDeclarations } from './psxAgentPsxTools';
+import { remoteChat, hasRemoteKey, PROVIDER_NAME, NO_AI_MESSAGE, chromeAiStatus, chromePrompt, toJsonSchema, type ChatMessage, type RemoteAi } from './aiBackup';
 import { runStrategyBacktest, compareStrategies, bestComparable, filterBarsByLookback, STRATEGY_LABELS, BACKTEST_STRATEGIES, MIN_COMPARABLE_TRADES, BacktestStrategy } from '../utils/strategyBacktest';
 
 /* =============================================================================
@@ -29,6 +30,8 @@ export interface AgentMessage {
   text: string;
   /** names of tools the agent ran to produce this answer (for the UI trace) */
   toolsUsed?: string[];
+  /** which backup AI answered, when Gemini did not */
+  via?: string;
 }
 
 export const SYSTEM_INSTRUCTION = `You are the PSX Assistant — an expert analyst for the Pakistan Stock Exchange, built into a user's own portfolio tracker.
@@ -623,6 +626,8 @@ export const executeTool = async (name: string, args: any, ctx: AgentContext): P
 export interface AgentRunResult {
   text: string;
   toolsUsed: string[];
+  /** set when a backup AI answered instead of Gemini */
+  via?: string;
 }
 
 /**
@@ -636,7 +641,35 @@ export const runAgent = async (
   ctx: AgentContext,
   onToolCall?: (toolName: string) => void
 ): Promise<AgentRunResult> => {
-  if (!apiKey) throw new Error("API Key missing. Add a Gemini key in Settings → API Keys.");
+  // Gemini first; then the user's Groq key; then free DeepSeek (OpenRouter key); then Chrome's built-in AI.
+  const errors: string[] = [], failed: string[] = [];
+  if (apiKey) {
+    try { return await runGemini(apiKey, history, userMessage, ctx, onToolCall); }
+    catch (e: any) { errors.push(`Gemini: ${e?.message || e}`); failed.push('Gemini'); }
+  }
+  for (const provider of ['groq', 'deepseek'] as const) {
+    if (!hasRemoteKey(provider)) continue;
+    const name = PROVIDER_NAME[provider];
+    try {
+      const r = await runRemote(provider, history, userMessage, ctx, onToolCall);
+      return { ...r, via: failed.length ? `${failed.join(' and ')} could not answer, so ${name} did.` : `Answered by ${name}.` };
+    } catch (e: any) { errors.push(`${name}: ${e?.message || e}`); failed.push(name); }
+  }
+  if ((await chromeAiStatus()) !== 'no') {
+    try { return await runChrome(history, userMessage, ctx, onToolCall); }
+    catch (e: any) { errors.push(`Chrome AI: ${e?.message || e}`); }
+  }
+  if (!errors.length) throw new Error(NO_AI_MESSAGE);
+  throw new Error(errors.join(' · '));
+};
+
+const runGemini = async (
+  apiKey: string,
+  history: AgentMessage[],
+  userMessage: string,
+  ctx: AgentContext,
+  onToolCall?: (toolName: string) => void
+): Promise<AgentRunResult> => {
 
   const ai = new GoogleGenAI({ apiKey: apiKey.replace(/[^\x00-\x7F]/g, "").trim() });
 
@@ -691,6 +724,66 @@ export const runAgent = async (
     text: "I wasn't able to complete that request. Try rephrasing, or ask about something more specific.",
     toolsUsed,
   };
+};
+
+/* ------------------------- Groq / DeepSeek backups ------------------------- */
+
+// Free tiers allow a few thousand words a minute, so long tool results are cut short.
+const GROQ_RESULT_CHARS = 6000;
+const chatTools = () => functionDeclarations.map((d: any) => ({
+  type: 'function',
+  function: { name: d.name, description: d.description, parameters: toJsonSchema(d.parameters || { type: 'OBJECT', properties: {} }) },
+}));
+
+const runRemote = async (provider: RemoteAi, history: AgentMessage[], userMessage: string, ctx: AgentContext, onToolCall?: (toolName: string) => void): Promise<AgentRunResult> => {
+  const messages: ChatMessage[] = [
+    { role: 'system', content: SYSTEM_INSTRUCTION },
+    ...history.map(m => ({ role: m.role === 'model' ? 'assistant' as const : 'user' as const, content: m.text })),
+    { role: 'user', content: userMessage },
+  ];
+  const tools = chatTools(), toolsUsed: string[] = [];
+  let preferred: string | undefined;
+  for (let step = 0; step < 6; step++) {
+    const { message, model } = await remoteChat(provider, messages, { tools, preferred });
+    preferred = model;
+    const calls = message.tool_calls || [];
+    if (!calls.length) {
+      const text = String(message.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (text) return { text, toolsUsed };
+      break;
+    }
+    messages.push({ role: 'assistant', content: message.content ?? null, tool_calls: calls });
+    for (const call of calls) {
+      const label = String(call?.function?.name || 'tool');
+      toolsUsed.push(label); onToolCall?.(label);
+      let result: any;
+      try { result = await executeTool(label, JSON.parse(call?.function?.arguments || '{}'), ctx); }
+      catch (e: any) { result = { error: e?.message || 'Tool failed to execute.' }; }
+      let content = JSON.stringify(result ?? null);
+      if (content.length > GROQ_RESULT_CHARS) content = content.slice(0, GROQ_RESULT_CHARS) + ' …(cut short)';
+      messages.push({ role: 'tool', tool_call_id: call.id, content });
+    }
+  }
+  return { text: "I wasn't able to complete that request. Try rephrasing, or ask about something more specific.", toolsUsed };
+};
+
+/* ------------------------- Chrome built-in AI backup ------------------------- */
+
+// The on-device model is small and cannot look things up, so it gets a short portfolio summary up front.
+const CHROME_SYSTEM = `You are the PSX Assistant inside a Pakistan Stock Exchange portfolio tracker.
+Answer in plain English, briefly, using only the portfolio data you are given. You cannot see live prices, news or charts:
+if the question needs them, say so and suggest adding a Gemini, Groq or OpenRouter key in Settings → API Keys.
+Never tell the user to buy or sell and never promise returns. This is education, not investment advice.`;
+
+const runChrome = async (history: AgentMessage[], userMessage: string, ctx: AgentContext, onToolCall?: (toolName: string) => void): Promise<AgentRunResult> => {
+  const toolsUsed = ['get_portfolio_summary', 'get_holdings'];
+  toolsUsed.forEach(t => onToolCall?.(t));
+  const [summary, holdings] = await Promise.all(toolsUsed.map(t => executeTool(t, {}, ctx).catch(() => null)));
+  const data = JSON.stringify({ summary, holdings }).slice(0, 5000);
+  const recent = history.slice(-4).map(m => `${m.role === 'model' ? 'Assistant' : 'User'}: ${m.text.slice(0, 600)}`).join('\n');
+  const prompt = `PORTFOLIO DATA\n${data}\n\n${recent ? `EARLIER IN THIS CHAT\n${recent}\n\n` : ''}QUESTION\n${userMessage}`;
+  const text = await chromePrompt(CHROME_SYSTEM, prompt);
+  return { text, toolsUsed, via: "Answered by Chrome's built-in AI on your computer. It is a small model and only sees your portfolio summary, not live prices or news." };
 };
 
 /** Suggested starter prompts shown in the empty state. */

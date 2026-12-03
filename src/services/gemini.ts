@@ -4,6 +4,7 @@ import type { FundBalanceScan } from './fundImport';
 import { validateScanText } from '../utils/gmailBody';
 
 import { getGeminiConfig } from './geminiConfig';
+import { jsonWithBackups, PROVIDER_NAME } from './aiBackup';
 import { faceValueGuide } from '../utils/faceValues';
 export { setGeminiApiKey } from './geminiConfig';
 let aiClient: GoogleGenAI | null = null;
@@ -681,10 +682,9 @@ INSTRUCTIONS
 
 export interface IntradayAiPick { symbol: string; kind: string; rank: number; confidence: 'high' | 'medium' | 'low'; reason: string; risk: string }
 
-export const rankIntradaySetups = async (payload: unknown): Promise<{ overview: string; picks: IntradayAiPick[]; model: string }> => {
+export const rankIntradaySetups = async (payload: unknown): Promise<{ overview: string; picks: IntradayAiPick[]; model: string; note?: string }> => {
   const ai = getAi();
-  if (!ai) throw new Error("Add a Gemini API key in Settings → API Keys to use AI ranking.");
-  const prompt = `You review intraday setups on the Pakistan Stock Exchange (PSX) found by fixed rules on 5-minute candles.
+  const rules = `You review intraday setups on the Pakistan Stock Exchange (PSX) found by fixed rules on 5-minute candles.
 Rank the setups most worth studying for the rest of today's session, best first.
 
 How to judge (in this order):
@@ -701,13 +701,8 @@ How to judge (in this order):
 Use only the data given. Do not invent prices or news. Do not tell the user to buy or sell; describe what supports and
 what weakens each setup. Rank at most 8. symbol and kind must be copied exactly from the data (kind is the setup_key).
 
-DATA
-${JSON.stringify(payload)}`;
-  const { response, model } = await generateWithFallback(ai, {
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
+`;
+  const schema = {
         type: Type.OBJECT,
         properties: {
           overview: { type: Type.STRING, description: "Two sentences on today's setups and which setup types have the better record" },
@@ -728,12 +723,17 @@ ${JSON.stringify(payload)}`;
           },
         },
         required: ["overview", "picks"],
-      },
-    },
+      };
+  const data = JSON.stringify(payload);
+  const { data: parsed, provider, model, note } = await jsonWithBackups({
+    system: rules, schema, prompt: `DATA\n${data}`,
+    gemini: ai ? async () => {
+      const { response, model } = await generateWithFallback(ai, { contents: `${rules}DATA\n${data}`, config: { responseMimeType: "application/json", responseSchema: schema } });
+      if (!response.text) throw new Error("Empty response from AI.");
+      return { text: response.text, model };
+    } : null,
   });
-  if (!response.text) throw new Error("Empty response from AI.");
-  const parsed = JSON.parse(response.text);
-  return { overview: String(parsed.overview || ''), picks: Array.isArray(parsed.picks) ? parsed.picks : [], model };
+  return { overview: String(parsed?.overview || ''), picks: Array.isArray(parsed?.picks) ? parsed.picks : [], model: provider === 'gemini' ? model : `${PROVIDER_NAME[provider]} · ${model}`, note };
 };
 
 // ---------------------------------------------------------------------------
