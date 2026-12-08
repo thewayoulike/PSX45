@@ -1,1908 +1,1908 @@
 {
-  "updatedAt": "2026-12-04T23:00:28.398Z",
-  "date": "2026-12-03",
-  "reportDate": "2026-12-03",
+  "updatedAt": "2026-12-08T02:54:03.828Z",
+  "date": "2026-12-04",
+  "reportDate": "2026-12-04",
   "count": 397,
   "previousNavs": {
-    "MF:national-investment-trust-limited-nit-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 106.3579,
-      "repurchase": 106.3579,
-      "validityDate": "Dec 03, 2026"
-    },
-    "MF:national-investment-trust-limited-nit-money-market-fund-money-market": {
-      "nav": 10.2347,
-      "repurchase": 10.2347,
-      "validityDate": "Dec 03, 2026"
-    },
     "MF:786-investments-limited-786-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 104.8211,
-      "repurchase": 104.8211,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.8481,
+      "repurchase": 104.8481,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:786-investments-limited-786-smart-fund-shariah-compliant-income": {
-      "nav": 88.0445,
-      "repurchase": 88.0445,
-      "validityDate": "Dec 03, 2026"
+      "nav": 88.0756,
+      "repurchase": 88.0756,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-cash-fund-money-market": {
-      "nav": 10.7381,
-      "repurchase": 10.7381,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.7413,
+      "repurchase": 10.7413,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-financial-sector-fund-plan-i-income": {
-      "nav": 10.4845,
-      "repurchase": 10.4845,
-      "validityDate": "Dec 03, 2026"
-    },
-    "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxix-fixed-rate-return": {
-      "nav": 10.3321,
-      "repurchase": 10.3321,
-      "validityDate": "Dec 02, 2026"
+      "nav": 10.4878,
+      "repurchase": 10.4878,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxx-fixed-rate-return": {
-      "nav": 10.3132,
-      "repurchase": 10.3132,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.316,
+      "repurchase": 10.316,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxxi-fixed-rate-return": {
-      "nav": 10.2341,
-      "repurchase": 10.2341,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.2373,
+      "repurchase": 10.2373,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxxii-fixed-rate-return": {
-      "nav": 10.0984,
-      "repurchase": 10.0984,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.1018,
+      "repurchase": 10.1018,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxxiii-fixed-rate-return": {
-      "nav": 10.1089,
-      "repurchase": 10.1089,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.1118,
+      "repurchase": 10.1118,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-fixed-rate-plan-xxxiv-fixed-rate-return": {
-      "nav": 10.0734,
-      "repurchase": 10.0734,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.0766,
+      "repurchase": 10.0766,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-government-securities-fund-income": {
-      "nav": 10.5899,
-      "repurchase": 10.5899,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5927,
+      "repurchase": 10.5927,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-income-fund-income": {
-      "nav": 10.6498,
-      "repurchase": 10.6498,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.6528,
+      "repurchase": 10.6528,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-asset-allocation-fund-shariah-compliant-asset-a": {
-      "nav": 10.317,
-      "repurchase": 10.317,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.3183,
+      "repurchase": 10.3183,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 10.5033,
-      "repurchase": 10.5033,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5065,
+      "repurchase": 10.5065,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-financial-planning-fund-active-allocation-plan-": {
-      "nav": 80.9549,
-      "repurchase": 80.9549,
-      "validityDate": "Dec 03, 2026"
+      "nav": 81.2142,
+      "repurchase": 81.2142,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-financial-planning-fund-capital-preservation-pl": {
-      "nav": 102.8907,
-      "repurchase": 102.8907,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.9791,
+      "repurchase": 102.9791,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-financial-planning-fund-conservative-allocation": {
-      "nav": 120.4401,
-      "repurchase": 120.4401,
-      "validityDate": "Dec 03, 2026"
+      "nav": 120.4707,
+      "repurchase": 120.4707,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-fixed-term-plan-vi-shariah-compliant-fixed-rate": {
-      "nav": 10.0269,
-      "repurchase": 10.0269,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.0302,
+      "repurchase": 10.0302,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-income-fund-shariah-compliant-income": {
-      "nav": 10.6761,
-      "repurchase": 10.6761,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.6787,
+      "repurchase": 10.6787,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-money-market-plan-i-shariah-compliant-money-mar": {
-      "nav": 10.4822,
-      "repurchase": 10.4822,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.4853,
+      "repurchase": 10.4853,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-sovereign-plan-i-shariah-compliant-income": {
-      "nav": 10.4514,
-      "repurchase": 10.4514,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.4567,
+      "repurchase": 10.4567,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 31.4972,
-      "repurchase": 31.4972,
-      "validityDate": "Dec 03, 2026"
+      "nav": 31.6064,
+      "repurchase": 31.6064,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-money-market-plan-i-money-market": {
-      "nav": 10.5103,
-      "repurchase": 10.5103,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5136,
+      "repurchase": 10.5136,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-optimal-asset-allocation-fund-asset-allocation": {
-      "nav": 9.8583,
-      "repurchase": 9.8583,
-      "validityDate": "Dec 03, 2026"
+      "nav": 9.8254,
+      "repurchase": 9.8254,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-i-capital-p": {
-      "nav": 10.6044,
-      "repurchase": 10.6044,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.607,
+      "repurchase": 10.607,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-ii-capital-": {
-      "nav": 11.2731,
-      "repurchase": 11.2731,
-      "validityDate": "Dec 03, 2026"
+      "nav": 11.2767,
+      "repurchase": 11.2767,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-iii-capital": {
-      "nav": 10.7384,
-      "repurchase": 10.7384,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.7412,
+      "repurchase": 10.7412,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-iv-capital-": {
-      "nav": 10.6598,
-      "repurchase": 10.6598,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.6629,
+      "repurchase": 10.6629,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-v-capital-p": {
-      "nav": 10.5801,
-      "repurchase": 10.5801,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5833,
+      "repurchase": 10.5833,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-special-saving-fund-abl-special-saving-plan-vi-capital-": {
-      "nav": 10.5838,
-      "repurchase": 10.5838,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.587,
+      "repurchase": 10.587,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-abl-stock-fund-equity": {
-      "nav": 36.2977,
-      "repurchase": 36.2977,
-      "validityDate": "Dec 03, 2026"
+      "nav": 36.0756,
+      "repurchase": 36.0756,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:abl-asset-management-company-limited-allied-finergy-fund-asset-allocation": {
-      "nav": 15.7927,
-      "repurchase": 15.7927,
-      "validityDate": "Dec 03, 2026"
+      "nav": 15.7026,
+      "repurchase": 15.7026,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-aggressive-income-fund-aggressive-fixed-income": {
       "nav": 57,
       "repurchase": 57,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-alpha-income-fund-aggressive-fixed-income": {
-      "nav": 53.874,
-      "repurchase": 53.874,
-      "validityDate": "Dec 03, 2026"
+      "nav": 53.8894,
+      "repurchase": 53.8894,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-cash-fund-money-market": {
       "nav": 55,
       "repurchase": 55,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-index-tracker-fund-index-tracker": {
       "nav": 40,
       "repurchase": 40,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 52.7135,
-      "repurchase": 52.7135,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.7307,
+      "repurchase": 52.7307,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-islamic-fixed-term-munafa-plan-i-shariah-compliant-fixed-r": {
-      "nav": 50.0538,
-      "repurchase": 50.0538,
-      "validityDate": "Dec 03, 2026"
+      "nav": 50.0954,
+      "repurchase": 50.0954,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-islamic-income-fund-shariah-compliant-income": {
       "nav": 55,
       "repurchase": 55,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-islamic-stock-fund-shariah-compliant-equity": {
       "nav": 102,
       "repurchase": 102,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-akd-opportunity-fund-equity": {
       "nav": 226,
       "repurchase": 226,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:akd-investment-management-limited-golden-arrow-stock-fund-equity": {
       "nav": 35,
       "repurchase": 35,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-asset-allocation-fund-asset-allocation": {
-      "nav": 100.5848,
-      "repurchase": 100.5848,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.861,
+      "repurchase": 100.861,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-cash-fund-money-market": {
-      "nav": 106.6587,
-      "repurchase": 106.6587,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.6914,
+      "repurchase": 106.6914,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-19-fixed-rate-return": {
-      "nav": 104.1657,
-      "repurchase": 104.1657,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.201,
+      "repurchase": 104.201,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-28-fixed-rate-return": {
-      "nav": 104.7544,
-      "repurchase": 104.7544,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.7867,
+      "repurchase": 104.7867,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-31-fixed-rate-return": {
-      "nav": 104.3328,
-      "repurchase": 104.3328,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.364,
+      "repurchase": 104.364,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-33-fixed-rate-return": {
-      "nav": 103.7078,
-      "repurchase": 103.7078,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.7355,
+      "repurchase": 103.7355,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-34-fixed-rate-return": {
-      "nav": 102.6806,
-      "repurchase": 102.6806,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.708,
+      "repurchase": 102.708,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-35-fixed-rate-return": {
-      "nav": 101.1332,
-      "repurchase": 101.1332,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.1665,
+      "repurchase": 101.1665,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-36-fixed-rate-return": {
-      "nav": 102.2972,
-      "repurchase": 102.2972,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.3258,
+      "repurchase": 102.3258,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-37-fixed-rate-return": {
-      "nav": 101.8656,
-      "repurchase": 101.8656,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.8986,
+      "repurchase": 101.8986,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-fixed-return-fund-plan-38-fixed-rate-return": {
-      "nav": 100.1008,
-      "repurchase": 100.1008,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.1334,
+      "repurchase": 100.1334,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-government-securities-fund-income": {
-      "nav": 105.4925,
-      "repurchase": 105.4925,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.5244,
+      "repurchase": 105.5244,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-income-fund-income": {
-      "nav": 107.8796,
-      "repurchase": 107.8796,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.9056,
+      "repurchase": 107.9056,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 105.4587,
-      "repurchase": 105.4587,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.4881,
+      "repurchase": 105.4881,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-income-fund-shariah-compliant-income": {
-      "nav": 106.7246,
-      "repurchase": 106.7246,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.7146,
+      "repurchase": 106.7146,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-money-market-fund-shariah-compliant-money-mar": {
-      "nav": 104.9923,
-      "repurchase": 104.9923,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.025,
+      "repurchase": 105.025,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-munafa-fund-plan-7-shariah-compliant-fixed-ra": {
-      "nav": 101.1003,
-      "repurchase": 101.1003,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.1923,
+      "repurchase": 101.1923,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-savings-fund-shariah-compliant-income": {
-      "nav": 105.5485,
-      "repurchase": 105.5485,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.5798,
+      "repurchase": 105.5798,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 158.6931,
-      "repurchase": 158.6931,
-      "validityDate": "Dec 03, 2026"
+      "nav": 159.0001,
+      "repurchase": 159.0001,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-money-market-fund-money-market": {
-      "nav": 105.7953,
-      "repurchase": 105.7953,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.8274,
+      "repurchase": 105.8274,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-sovereign-income-fund-plan-1-income": {
-      "nav": 105.1686,
-      "repurchase": 105.1686,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.2,
+      "repurchase": 105.2,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-sovereign-income-fund-plan-2-income": {
-      "nav": 105.0554,
-      "repurchase": 105.0554,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.0878,
+      "repurchase": 105.0878,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-sovereign-income-fund-plan-3-income": {
-      "nav": 105.1358,
-      "repurchase": 105.1358,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.1689,
+      "repurchase": 105.1689,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-stock-fund-equity": {
-      "nav": 148.2092,
-      "repurchase": 148.2092,
-      "validityDate": "Dec 03, 2026"
-    },
-    "MF:al-meezan-investment-management-limited-al-meezan-mutual-fund-shariah-compliant-equity": {
-      "nav": 49.7911,
-      "repurchase": 49.7911,
-      "validityDate": "Dec 03, 2026"
+      "nav": 148.55,
+      "repurchase": 148.55,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-kse-meezan-index-fund-shariah-compliant-index-tracker": {
-      "nav": 181.3844,
-      "repurchase": 181.3844,
-      "validityDate": "Dec 03, 2026"
+      "nav": 182.1739,
+      "repurchase": 182.1739,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-asset-allocation-fund-shariah-compliant-asset-all": {
-      "nav": 116.32,
-      "repurchase": 116.32,
-      "validityDate": "Dec 03, 2026"
-    },
-    "MF:al-meezan-investment-management-limited-meezan-balanced-fund-shariah-compliant-balanced": {
-      "nav": 27.8279,
-      "repurchase": 27.8279,
-      "validityDate": "Dec 03, 2026"
+      "nav": 116.5062,
+      "repurchase": 116.5062,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-capital-protected-fund-iii-meezan-capital-secure-": {
-      "nav": 50.7926,
-      "repurchase": 50.7926,
-      "validityDate": "Dec 03, 2026"
+      "nav": 50.8295,
+      "repurchase": 50.8295,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-cash-fund-shariah-compliant-money-market": {
-      "nav": 53.8604,
-      "repurchase": 53.8604,
-      "validityDate": "Dec 03, 2026"
+      "nav": 53.8816,
+      "repurchase": 53.8816,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-daily-income-fund-mdip-i-shariah-compliant-income": {
       "nav": 50,
       "repurchase": 50,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-daily-income-fund-meezan-mahana-munafa-plan-shari": {
       "nav": 50,
       "repurchase": 50,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-daily-income-fund-meezan-munafa-plan-i-shariah-co": {
-      "nav": 52.8232,
-      "repurchase": 52.8232,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.8454,
+      "repurchase": 52.8454,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-daily-income-fund-meezan-sehl-account-plan-mshp-s": {
-      "nav": 52.7658,
-      "repurchase": 52.7658,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.7794,
+      "repurchase": 52.7794,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-daily-income-fund-meezan-super-saver-plan-mssp-sh": {
-      "nav": 52.735,
-      "repurchase": 52.735,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.7492,
+      "repurchase": 52.7492,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-dynamic-asset-allocation-fund-meezan-dividend-yie": {
-      "nav": 85.5691,
-      "repurchase": 85.5691,
-      "validityDate": "Dec 03, 2026"
+      "nav": 86.1636,
+      "repurchase": 86.1636,
+      "validityDate": "Dec 04, 2026"
     },
-    "MF:al-meezan-investment-management-limited-meezan-energy-fund-shariah-compliant-equity": {
-      "nav": 64.2757,
-      "repurchase": 64.2757,
-      "validityDate": "Dec 03, 2026"
+    "MF:al-meezan-investment-management-limited-meezan-financial-planning-fund-of-funds-aggressive-shari": {
+      "nav": 184.4726,
+      "repurchase": 184.4726,
+      "validityDate": "Dec 04, 2026"
     },
-    "MF:al-meezan-investment-management-limited-meezan-gold-fund-shariah-compliant-commodities": {
-      "nav": 250.3523,
-      "repurchase": 250.3523,
-      "validityDate": "Dec 03, 2026"
+    "MF:al-meezan-investment-management-limited-meezan-financial-planning-fund-of-funds-conservative-sha": {
+      "nav": 129.2288,
+      "repurchase": 129.2288,
+      "validityDate": "Dec 04, 2026"
+    },
+    "MF:al-meezan-investment-management-limited-meezan-financial-planning-fund-of-funds-maap-i-shariah-c": {
+      "nav": 141.6777,
+      "repurchase": 141.6777,
+      "validityDate": "Dec 04, 2026"
+    },
+    "MF:al-meezan-investment-management-limited-meezan-financial-planning-fund-of-funds-moderate-shariah": {
+      "nav": 148.6114,
+      "repurchase": 148.6114,
+      "validityDate": "Dec 04, 2026"
+    },
+    "MF:al-meezan-investment-management-limited-meezan-financial-planning-fund-of-funds-very-conservativ": {
+      "nav": 54.7725,
+      "repurchase": 54.7725,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-government-securities-fund-plan-i-shariah-complia": {
-      "nav": 52.2842,
-      "repurchase": 52.2842,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.3194,
+      "repurchase": 52.3194,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-islamic-asaan-cash-fund-shariah-compliant-money-m": {
-      "nav": 52.2999,
-      "repurchase": 52.2999,
-      "validityDate": "Dec 03, 2026"
+      "nav": 52.3239,
+      "repurchase": 52.3239,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-islamic-fund-shariah-compliant-equity": {
-      "nav": 162.2082,
-      "repurchase": 162.2082,
-      "validityDate": "Dec 03, 2026"
+      "nav": 162.5628,
+      "repurchase": 162.5628,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-islamic-income-fund-shariah-compliant-income": {
-      "nav": 54.2494,
-      "repurchase": 54.2494,
-      "validityDate": "Dec 03, 2026"
+      "nav": 54.2651,
+      "repurchase": 54.2651,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-rozana-amdani-fund-shariah-compliant-money-market": {
       "nav": 50,
       "repurchase": 50,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-meezan-investment-management-limited-meezan-sovereign-fund-shariah-compliant-income": {
-      "nav": 54.5534,
-      "repurchase": 54.5534,
-      "validityDate": "Dec 03, 2026"
+      "nav": 54.5674,
+      "repurchase": 54.5674,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-asset-allocation-fund-asset-allocation": {
-      "nav": 59.6242,
-      "repurchase": 59.6242,
-      "validityDate": "Dec 03, 2026"
+      "nav": 59.6646,
+      "repurchase": 59.6646,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-cash-fund-ii-money-market": {
-      "nav": 108.0907,
-      "repurchase": 108.0907,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.1249,
+      "repurchase": 108.1249,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-financial-sector-income-fund-income": {
-      "nav": 105.3513,
-      "repurchase": 105.3513,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.3843,
+      "repurchase": 105.3843,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-financial-sector-opportunity-fund-income": {
-      "nav": 120.4556,
-      "repurchase": 120.4556,
-      "validityDate": "Dec 03, 2026"
+      "nav": 120.493,
+      "repurchase": 120.493,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-financial-value-fund-alfalah-financial-value-plan-i-ass": {
-      "nav": 160.4509,
-      "repurchase": 160.4509,
-      "validityDate": "Dec 03, 2026"
+      "nav": 160.5111,
+      "repurchase": 160.5111,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-financial-value-fund-ii-asset-allocation": {
-      "nav": 107.4582,
-      "repurchase": 107.4582,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.0876,
+      "repurchase": 107.0876,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-alpha-fund-equity": {
-      "nav": 106.4408,
-      "repurchase": 106.4408,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.4197,
+      "repurchase": 105.4197,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-cash-fund-money-market": {
-      "nav": 527.5027,
-      "repurchase": 527.5027,
-      "validityDate": "Dec 03, 2026"
+      "nav": 527.6299,
+      "repurchase": 527.6299,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-income-fund-income": {
-      "nav": 119.5522,
-      "repurchase": 119.5522,
-      "validityDate": "Dec 03, 2026"
+      "nav": 119.5807,
+      "repurchase": 119.5807,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-income-multiplier-fund-aggressive-fixed-income": {
-      "nav": 57.5051,
-      "repurchase": 57.5051,
-      "validityDate": "Dec 03, 2026"
+      "nav": 57.5236,
+      "repurchase": 57.5236,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-islamic-income-fund-shariah-compliant-income": {
-      "nav": 108.77,
-      "repurchase": 108.77,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.806,
+      "repurchase": 108.806,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-islamic-prosperity-planning-fund-alfalah-ghp-islami": {
-      "nav": 96.9408,
-      "repurchase": 96.9408,
-      "validityDate": "Dec 03, 2026"
+      "nav": 96.8884,
+      "repurchase": 96.8884,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 68.8217,
-      "repurchase": 68.8217,
-      "validityDate": "Dec 03, 2026"
+      "nav": 68.6949,
+      "repurchase": 68.6949,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-islamic-value-fund-shariah-compliant-asset-allocati": {
-      "nav": 147.45,
-      "repurchase": 147.45,
-      "validityDate": "Dec 03, 2026"
+      "nav": 147.4934,
+      "repurchase": 147.4934,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-money-market-fund-money-market": {
-      "nav": 103.9074,
-      "repurchase": 103.9074,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.9389,
+      "repurchase": 103.9389,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-prosperity-planning-fund-alfalah-ghp-active-allocat": {
-      "nav": 112.5653,
-      "repurchase": 112.5653,
-      "validityDate": "Dec 03, 2026"
+      "nav": 111.7619,
+      "repurchase": 111.7619,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-prosperity-planning-fund-alfalah-ghp-conservative-a": {
-      "nav": 116.671,
-      "repurchase": 116.671,
-      "validityDate": "Dec 03, 2026"
+      "nav": 116.5674,
+      "repurchase": 116.5674,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-prosperity-planning-fund-alfalah-ghp-moderate-alloc": {
-      "nav": 98.7739,
-      "repurchase": 98.7739,
-      "validityDate": "Dec 03, 2026"
+      "nav": 98.5446,
+      "repurchase": 98.5446,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-sovereign-fund-income": {
-      "nav": 111.4078,
-      "repurchase": 111.4078,
-      "validityDate": "Dec 03, 2026"
+      "nav": 111.4291,
+      "repurchase": 111.4291,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-stock-fund-equity": {
-      "nav": 181.8943,
-      "repurchase": 181.8943,
-      "validityDate": "Dec 03, 2026"
+      "nav": 180.2424,
+      "repurchase": 180.2424,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ghp-value-fund-asset-allocation": {
-      "nav": 82.9475,
-      "repurchase": 82.9475,
-      "validityDate": "Dec 03, 2026"
+      "nav": 82.2683,
+      "repurchase": 82.2683,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-government-securities-fund-ii-income": {
-      "nav": 141.449,
-      "repurchase": 141.449,
-      "validityDate": "Dec 03, 2026"
+      "nav": 141.4909,
+      "repurchase": 141.4909,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-government-securities-fund-plan-i-income": {
-      "nav": 103.3396,
-      "repurchase": 103.3396,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.3949,
+      "repurchase": 103.3949,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-government-securities-fund-plan-ii-income": {
-      "nav": 108.4211,
-      "repurchase": 108.4211,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.4554,
+      "repurchase": 108.4554,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-income-growth-fund-aggressive-fixed-income": {
-      "nav": 124.0498,
-      "repurchase": 124.0498,
-      "validityDate": "Dec 03, 2026"
+      "nav": 124.0911,
+      "repurchase": 124.0911,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-amdani-fund-shariah-compliant-money-market": {
-      "nav": 105.275,
-      "repurchase": 105.275,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.3083,
+      "repurchase": 105.3083,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-asset-allocation-fund-plan-i-shariah-compliant-": {
-      "nav": 103.5671,
-      "repurchase": 103.5671,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.0866,
+      "repurchase": 103.0866,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-income-growth-fund-shariah-compliant-aggressive": {
-      "nav": 105.1847,
-      "repurchase": 105.1847,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.2178,
+      "repurchase": 105.2178,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-money-market-fund-shariah-compliant-money-marke": {
-      "nav": 105.2324,
-      "repurchase": 105.2324,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.2655,
+      "repurchase": 105.2655,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-sovereign-fund-alfalah-islamic-sovereign-plan-i": {
-      "nav": 99.2158,
-      "repurchase": 99.2158,
-      "validityDate": "Dec 03, 2026"
+      "nav": 99.1865,
+      "repurchase": 99.1865,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-stable-return-plan-21-shariah-compliant-fixed-r": {
-      "nav": 100.7085,
-      "repurchase": 100.7085,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.7413,
+      "repurchase": 100.7413,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-stable-return-plan-22-shariah-compliant-fixed-r": {
-      "nav": 101.2689,
-      "repurchase": 101.2689,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.3019,
+      "repurchase": 101.3019,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-stable-return-plan-23-shariah-compliant-fixed-r": {
-      "nav": 100.6746,
-      "repurchase": 100.6746,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.6844,
+      "repurchase": 100.6844,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-islamic-stable-return-plan-24-shariah-compliant-fixed-r": {
-      "nav": 100.6984,
-      "repurchase": 100.6984,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.7337,
+      "repurchase": 100.7337,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-ktrade-islamic-plan-vii-shariah-compliant-fund-of-funds": {
-      "nav": 131.301,
-      "repurchase": 131.301,
-      "validityDate": "Dec 03, 2026"
+      "nav": 131.3136,
+      "repurchase": 131.3136,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-money-market-fund-ii-money-market": {
-      "nav": 108.7757,
-      "repurchase": 108.7757,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.809,
+      "repurchase": 108.809,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-mts-fund-income": {
-      "nav": 108.7695,
-      "repurchase": 108.7695,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.802,
+      "repurchase": 108.802,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-savings-growth-fund-income": {
-      "nav": 108.2214,
-      "repurchase": 108.2214,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.25,
+      "repurchase": 108.25,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-special-savings-fund-i-capital-protected": {
-      "nav": 156.2003,
-      "repurchase": 156.2003,
-      "validityDate": "Dec 03, 2026"
+      "nav": 156.2035,
+      "repurchase": 156.2035,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-special-savings-fund-ii-capital-protected": {
-      "nav": 122.4081,
-      "repurchase": 122.4081,
-      "validityDate": "Dec 03, 2026"
+      "nav": 122.4441,
+      "repurchase": 122.4441,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stable-return-fund-plan-xx-fixed-rate-return": {
-      "nav": 104.5853,
-      "repurchase": 104.5853,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.6163,
+      "repurchase": 104.6163,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stable-return-fund-plan-xxvii-fixed-rate-return": {
-      "nav": 104.5842,
-      "repurchase": 104.5842,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.6162,
+      "repurchase": 104.6162,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stable-return-fund-plan-xxviii-fixed-rate-return": {
-      "nav": 106.4096,
-      "repurchase": 106.4096,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.4407,
+      "repurchase": 106.4407,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stable-return-fund-plan-xxxiii-fixed-rate-return": {
-      "nav": 102.2079,
-      "repurchase": 102.2079,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.2339,
+      "repurchase": 102.2339,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stable-return-fund-plan-xxxiv-fixed-rate-return": {
-      "nav": 100.1008,
-      "repurchase": 100.1008,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.1344,
+      "repurchase": 100.1344,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-stock-fund-ii-equity": {
-      "nav": 74.0284,
-      "repurchase": 74.0284,
-      "validityDate": "Dec 03, 2026"
+      "nav": 73.526,
+      "repurchase": 73.526,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-strategic-allocation-capital-preservation-plan-ii-fund-": {
-      "nav": 97.0711,
-      "repurchase": 97.0711,
-      "validityDate": "Dec 03, 2026"
+      "nav": 96.8845,
+      "repurchase": 96.8845,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-strategic-allocation-capital-preservation-plan-iii-fund": {
-      "nav": 99.4324,
-      "repurchase": 99.4324,
-      "validityDate": "Dec 03, 2026"
+      "nav": 99.2325,
+      "repurchase": 99.2325,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-strategic-allocation-fund-ii-plan-i-fund-of-funds": {
-      "nav": 100.2595,
-      "repurchase": 100.2595,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.2878,
+      "repurchase": 100.2878,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:alfalah-asset-management-limited-alfalah-strategic-allocation-fund-plan-i-fund-of-funds": {
-      "nav": 103.9067,
-      "repurchase": 103.9067,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.9378,
+      "repurchase": 103.9378,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-dividend-yield-fund-equity": {
-      "nav": 96.3904,
-      "repurchase": 96.3904,
-      "validityDate": "Dec 03, 2026"
+      "nav": 96.4408,
+      "repurchase": 96.4408,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-financial-sector-fund-equity": {
-      "nav": 96.6228,
-      "repurchase": 96.6228,
-      "validityDate": "Dec 03, 2026"
+      "nav": 96.7257,
+      "repurchase": 96.7257,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-income-fund-income": {
-      "nav": 556.5193,
-      "repurchase": 556.5193,
-      "validityDate": "Dec 03, 2026"
+      "nav": 556.6845,
+      "repurchase": 556.6845,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-building-materials-fund-shariah-compliant-equity": {
-      "nav": 105.6999,
-      "repurchase": 105.6999,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.4446,
+      "repurchase": 103.4446,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 527.1999,
-      "repurchase": 527.1999,
-      "validityDate": "Dec 03, 2026"
+      "nav": 527.3979,
+      "repurchase": 527.3979,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 105.5889,
-      "repurchase": 105.5889,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.0681,
+      "repurchase": 106.0681,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-fund-of-funds-atlas-aggressive-allocation-islamic-p": {
-      "nav": 1453.1858,
-      "repurchase": 1453.1858,
-      "validityDate": "Dec 03, 2026"
+      "nav": 1456,
+      "repurchase": 1456,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-fund-of-funds-atlas-conservative-allocation-islamic": {
-      "nav": 969.9697,
-      "repurchase": 969.9697,
-      "validityDate": "Dec 03, 2026"
+      "nav": 970.9999,
+      "repurchase": 970.9999,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-fund-of-funds-atlas-moderate-allocation-islamic-pla": {
-      "nav": 1247.542,
-      "repurchase": 1247.542,
-      "validityDate": "Dec 03, 2026"
+      "nav": 1249.524,
+      "repurchase": 1249.524,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-income-fund-shariah-compliant-income": {
-      "nav": 539.9457,
-      "repurchase": 539.9457,
-      "validityDate": "Dec 03, 2026"
+      "nav": 540.2914,
+      "repurchase": 540.2914,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 531.7496,
-      "repurchase": 531.7496,
-      "validityDate": "Dec 03, 2026"
+      "nav": 531.952,
+      "repurchase": 531.952,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 1539.948,
-      "repurchase": 1539.948,
-      "validityDate": "Dec 03, 2026"
+      "nav": 1544.0151,
+      "repurchase": 1544.0151,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-liquid-fund-money-market": {
-      "nav": 527.4866,
-      "repurchase": 527.4866,
-      "validityDate": "Dec 03, 2026"
+      "nav": 527.6499,
+      "repurchase": 527.6499,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-money-market-fund-money-market": {
-      "nav": 539.3795,
-      "repurchase": 539.3795,
-      "validityDate": "Dec 03, 2026"
+      "nav": 539.5466,
+      "repurchase": 539.5466,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-sovereign-fund-income": {
-      "nav": 107.9218,
-      "repurchase": 107.9218,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.9551,
+      "repurchase": 107.9551,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:atlas-asset-management-limited-atlas-stock-market-fund-equity": {
-      "nav": 2090.9356,
-      "repurchase": 2090.9356,
-      "validityDate": "Dec 03, 2026"
+      "nav": 2085.458,
+      "repurchase": 2085.458,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:awt-investments-limited-awt-islamic-asset-allocation-fund-shariah-compliant-asset-allocation": {
-      "nav": 171.9154,
-      "repurchase": 171.9154,
-      "validityDate": "Dec 03, 2026"
+      "nav": 172.3393,
+      "repurchase": 172.3393,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:awt-investments-limited-awt-islamic-income-fund-shariah-compliant-income": {
-      "nav": 110.7405,
-      "repurchase": 110.7405,
-      "validityDate": "Dec 03, 2026"
+      "nav": 110.7909,
+      "repurchase": 110.7909,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:awt-investments-limited-awt-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 123.5973,
-      "repurchase": 123.5973,
-      "validityDate": "Dec 03, 2026"
+      "nav": 123.6386,
+      "repurchase": 123.6386,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:awt-investments-limited-awt-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 185.4079,
-      "repurchase": 185.4079,
-      "validityDate": "Dec 03, 2026"
+      "nav": 185.8927,
+      "repurchase": 185.8927,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:bma-investment-advisors-limited-bma-islamic-noor-cash-fund-shariah-compliant-money-market": {
-      "nav": 104.8975,
-      "repurchase": 104.8975,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9362,
+      "repurchase": 104.9362,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:bma-investment-advisors-limited-bma-money-market-fund-money-market": {
-      "nav": 104.9193,
-      "repurchase": 104.9193,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9524,
+      "repurchase": 104.9524,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:bma-investment-advisors-limited-bma-stock-fund-equity": {
-      "nav": 100.8086,
-      "repurchase": 100.8086,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.1043,
+      "repurchase": 101.1043,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-halal-amdani-fund-shariah-compliant-money-market": {
-      "nav": 106.582,
-      "repurchase": 106.582,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.6149,
+      "repurchase": 106.6149,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-halal-amdani-fund-ii-shariah-compliant-income": {
-      "nav": 104.4426,
-      "repurchase": 104.4426,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.4888,
+      "repurchase": 104.4888,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-halal-amdani-fund-iii-shariah-compliant-income": {
-      "nav": 104.976,
-      "repurchase": 104.976,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.009,
+      "repurchase": 105.009,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-asset-allocation-fund-shariah-compliant-asset-all": {
-      "nav": 94.3763,
-      "repurchase": 94.3763,
-      "validityDate": "Dec 03, 2026"
+      "nav": 94.3999,
+      "repurchase": 94.3999,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-asset-allocation-fund-ii-shariah-compliant-asset-": {
-      "nav": 111.1607,
-      "repurchase": 111.1607,
-      "validityDate": "Dec 03, 2026"
+      "nav": 111.1779,
+      "repurchase": 111.1779,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-asset-allocation-fund-iii-faysal-shariah-flex-pla": {
-      "nav": 112.8472,
-      "repurchase": 112.8472,
-      "validityDate": "Dec 03, 2026"
+      "nav": 112.9133,
+      "repurchase": 112.9133,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-asset-allocation-fund-iv-faysal-shariah-flex-plan": {
-      "nav": 106.5558,
-      "repurchase": 106.5558,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.6096,
+      "repurchase": 106.6096,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 104.8891,
-      "repurchase": 104.8891,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9219,
+      "repurchase": 104.9219,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 102.9344,
-      "repurchase": 102.9344,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.3878,
+      "repurchase": 103.3878,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-financial-growth-fund-faysal-islamic-financial-gr": {
-      "nav": 104.9642,
-      "repurchase": 104.9642,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9923,
+      "repurchase": 104.9923,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-financial-growth-fund-ii-shariah-compliant-aggres": {
-      "nav": 104.8353,
-      "repurchase": 104.8353,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.8692,
+      "repurchase": 104.8692,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-financial-planning-fund-ii-faysal-priority-ascend": {
-      "nav": 121.1825,
-      "repurchase": 121.1825,
-      "validityDate": "Dec 03, 2026"
+      "nav": 121.2027,
+      "repurchase": 121.2027,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-mustakil-munafa-fund-faysal-islamic-mehdood-mudda": {
-      "nav": 105.9606,
-      "repurchase": 105.9606,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.038,
+      "repurchase": 106.038,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-savings-growth-fund-shariah-compliant-income": {
-      "nav": 109.8839,
-      "repurchase": 109.8839,
-      "validityDate": "Dec 03, 2026"
+      "nav": 109.9053,
+      "repurchase": 109.9053,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-sovereign-fund-faysal-islamic-sovereign-plan-i-sh": {
-      "nav": 104.9742,
-      "repurchase": 104.9742,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.0016,
+      "repurchase": 105.0016,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-sovereign-fund-faysal-islamic-sovereign-plan-ii-s": {
-      "nav": 104.8194,
-      "repurchase": 104.8194,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9042,
+      "repurchase": 104.9042,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-special-income-plan-i-shariah-compliant-income": {
-      "nav": 10.4752,
-      "repurchase": 10.4752,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.4782,
+      "repurchase": 10.4782,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 119.0107,
-      "repurchase": 119.0107,
-      "validityDate": "Dec 03, 2026"
+      "nav": 119.0084,
+      "repurchase": 119.0084,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-islamic-stock-fund-ii-shariah-compliant-equity": {
-      "nav": 133.4036,
-      "repurchase": 133.4036,
-      "validityDate": "Dec 03, 2026"
+      "nav": 133.7207,
+      "repurchase": 133.7207,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-khushal-mustaqbil-fund-faysal-barak-ah-women-savers-plan-": {
-      "nav": 113.147,
-      "repurchase": 113.147,
-      "validityDate": "Dec 03, 2026"
+      "nav": 113.1882,
+      "repurchase": 113.1882,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:faysal-asset-management-limited-faysal-khushal-mustaqbil-fund-faysal-nu-umah-women-savers-plan-s": {
-      "nav": 113.5352,
-      "repurchase": 113.5352,
-      "validityDate": "Dec 03, 2026"
+      "nav": 113.5772,
+      "repurchase": 113.5772,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:first-capital-investments-limited-first-capital-mutual-fund-equity": {
-      "nav": 16.6618,
-      "repurchase": 16.6618,
-      "validityDate": "Dec 03, 2026"
+      "nav": 16.5716,
+      "repurchase": 16.5716,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-cash-fund-money-market": {
-      "nav": 108.3641,
-      "repurchase": 108.3641,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.3975,
+      "repurchase": 108.3975,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-energy-fund-equity": {
-      "nav": 38.4161,
-      "repurchase": 38.4161,
-      "validityDate": "Dec 03, 2026"
+      "nav": 38.5751,
+      "repurchase": 38.5751,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-equity-fund-equity": {
-      "nav": 257.9678,
-      "repurchase": 257.9678,
-      "validityDate": "Dec 03, 2026"
+      "nav": 253.8748,
+      "repurchase": 253.8748,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-financial-sector-income-fund-plan-i-income": {
-      "nav": 107.0248,
-      "repurchase": 107.0248,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.0587,
+      "repurchase": 107.0587,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-financial-sector-income-fund-plan-ii-income": {
-      "nav": 105.4135,
-      "repurchase": 105.4135,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.4467,
+      "repurchase": 105.4467,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-government-securities-fund-income": {
-      "nav": 119.0368,
-      "repurchase": 119.0368,
-      "validityDate": "Dec 03, 2026"
+      "nav": 119.0714,
+      "repurchase": 119.0714,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-growth-fund-class-a-equity": {
-      "nav": 39.9041,
-      "repurchase": 39.9041,
-      "validityDate": "Dec 03, 2026"
+      "nav": 39.928,
+      "repurchase": 39.928,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-growth-fund-class-b-equity": {
-      "nav": 48.4951,
-      "repurchase": 48.4951,
-      "validityDate": "Dec 03, 2026"
+      "nav": 47.9072,
+      "repurchase": 47.9072,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-income-fund-income": {
-      "nav": 118.2935,
-      "repurchase": 118.2935,
-      "validityDate": "Dec 03, 2026"
+      "nav": 118.3247,
+      "repurchase": 118.3247,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-investment-fund-class-a-equity": {
-      "nav": 14.432,
-      "repurchase": 14.432,
-      "validityDate": "Dec 03, 2026"
+      "nav": 14.4427,
+      "repurchase": 14.4427,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-investment-fund-class-b-equity": {
-      "nav": 23.0425,
-      "repurchase": 23.0425,
-      "validityDate": "Dec 03, 2026"
+      "nav": 22.7474,
+      "repurchase": 22.7474,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-asset-allocation-fund-shariah-compliant-asset-allocatio": {
-      "nav": 341.9688,
-      "repurchase": 341.9688,
-      "validityDate": "Dec 03, 2026"
+      "nav": 341.8779,
+      "repurchase": 341.8779,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-equity-fund-shariah-compliant-equity": {
-      "nav": 219.4572,
-      "repurchase": 219.4572,
-      "validityDate": "Dec 03, 2026"
+      "nav": 219.5023,
+      "repurchase": 219.5023,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-fixed-term-fund-plan-16-shariah-compliant-fixed-rate-re": {
-      "nav": 100.9407,
-      "repurchase": 100.9407,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.9806,
+      "repurchase": 100.9806,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-fixed-term-fund-plan-17-shariah-compliant-fixed-rate-re": {
-      "nav": 100.3194,
-      "repurchase": 100.3194,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.352,
+      "repurchase": 100.352,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-fixed-term-fund-plan-18-shariah-compliant-fixed-rate-re": {
-      "nav": 100.4461,
-      "repurchase": 100.4461,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.4793,
+      "repurchase": 100.4793,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-fixed-term-fund-plan-19-shariah-compliant-fixed-rate-re": {
-      "nav": 100.4772,
-      "repurchase": 100.4772,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.5113,
+      "repurchase": 100.5113,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-income-fund-shariah-compliant-income": {
-      "nav": 109.8033,
-      "repurchase": 109.8033,
-      "validityDate": "Dec 03, 2026"
+      "nav": 109.8468,
+      "repurchase": 109.8468,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 106.443,
-      "repurchase": 106.443,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.4772,
+      "repurchase": 106.4772,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-regular-income-fund-shariah-compliant-income": {
       "nav": 100,
       "repurchase": 100,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-savings-plan-i-shariah-compliant-money-market": {
-      "nav": 105.2675,
-      "repurchase": 105.2675,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.2976,
+      "repurchase": 105.2976,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 274.4304,
-      "repurchase": 274.4304,
-      "validityDate": "Dec 03, 2026"
+      "nav": 274.3886,
+      "repurchase": 274.3886,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-22-fixed-rate-return": {
-      "nav": 102.1247,
-      "repurchase": 102.1247,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.1569,
+      "repurchase": 102.1569,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-23-fixed-rate-return": {
-      "nav": 100.9399,
-      "repurchase": 100.9399,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.9735,
+      "repurchase": 100.9735,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-24-fixed-rate-return": {
-      "nav": 101.0577,
-      "repurchase": 101.0577,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.7183,
+      "repurchase": 100.7183,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-25-fixed-rate-return": {
-      "nav": 101.0162,
-      "repurchase": 101.0162,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.05,
+      "repurchase": 101.05,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-26-fixed-rate-return": {
-      "nav": 100.9951,
-      "repurchase": 100.9951,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.0293,
+      "repurchase": 101.0293,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-27-fixed-rate-return": {
-      "nav": 100.9209,
-      "repurchase": 100.9209,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.9538,
+      "repurchase": 100.9538,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-mehfooz-munafa-fund-plan-xiv-fixed-rate-return": {
-      "nav": 105.2645,
-      "repurchase": 105.2645,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.298,
+      "repurchase": 105.298,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-money-market-fund-money-market": {
-      "nav": 108.4042,
-      "repurchase": 108.4042,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.4296,
+      "repurchase": 108.4296,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-multi-asset-fund-balanced": {
-      "nav": 245.7057,
-      "repurchase": 245.7057,
-      "validityDate": "Dec 03, 2026"
+      "nav": 243.4066,
+      "repurchase": 243.4066,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-regular-income-fund-income": {
-      "nav": 102.2124,
-      "repurchase": 102.2124,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.2435,
+      "repurchase": 102.2435,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:hbl-asset-management-limited-hbl-stock-fund-equity": {
-      "nav": 247.42,
-      "repurchase": 247.42,
-      "validityDate": "Dec 03, 2026"
+      "nav": 244.0938,
+      "repurchase": 244.0938,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-cash-fund-money-market": {
-      "nav": 111.3763,
-      "repurchase": 111.3763,
-      "validityDate": "Dec 03, 2026"
+      "nav": 111.4096,
+      "repurchase": 111.4096,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-js-fixed-term-munafa-plan-i-fixed-rate-return": {
-      "nav": 126.9989,
-      "repurchase": 126.9989,
-      "validityDate": "Dec 03, 2026"
+      "nav": 127.0394,
+      "repurchase": 127.0394,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-js-fixed-term-munafa-plan-xx-fixed-rate-return": {
-      "nav": 109.9946,
-      "repurchase": 109.9946,
-      "validityDate": "Dec 03, 2026"
+      "nav": 110.0294,
+      "repurchase": 110.0294,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-ii-js-fixed-term-munafa-plan-vii-fixed-rate-ret": {
-      "nav": 104.3336,
-      "repurchase": 104.3336,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.3625,
+      "repurchase": 104.3625,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-ii-js-fixed-term-munafa-plan-x-fixed-rate-retur": {
-      "nav": 100.3976,
-      "repurchase": 100.3976,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.4069,
+      "repurchase": 100.4069,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-ii-js-fixed-term-munafa-plan-xi-fixed-rate-retu": {
-      "nav": 101.001,
-      "repurchase": 101.001,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.0325,
+      "repurchase": 101.0325,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fixed-term-munafa-fund-plan-24-fixed-rate-return": {
-      "nav": 100.5826,
-      "repurchase": 100.5826,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.6084,
+      "repurchase": 100.6084,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-fund-of-funds-fund-of-funds": {
-      "nav": 149.8992,
-      "repurchase": 149.8992,
-      "validityDate": "Dec 03, 2026"
+      "nav": 149.5825,
+      "repurchase": 149.5825,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-government-securities-fund-income": {
-      "nav": 117.53,
-      "repurchase": 117.53,
-      "validityDate": "Dec 03, 2026"
+      "nav": 117.56,
+      "repurchase": 117.56,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-growth-fund-equity": {
-      "nav": 483.34,
-      "repurchase": 483.34,
-      "validityDate": "Dec 03, 2026"
+      "nav": 479.91,
+      "repurchase": 479.91,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-income-fund-income": {
-      "nav": 129.5292,
-      "repurchase": 129.5292,
-      "validityDate": "Dec 03, 2026"
+      "nav": 129.5634,
+      "repurchase": 129.5634,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-islamic-fund-shariah-compliant-equity": {
-      "nav": 236.6469,
-      "repurchase": 236.6469,
-      "validityDate": "Dec 03, 2026"
+      "nav": 236.3775,
+      "repurchase": 236.3775,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-islamic-income-fund-shariah-compliant-income": {
-      "nav": 111.2811,
-      "repurchase": 111.2811,
-      "validityDate": "Dec 03, 2026"
+      "nav": 111.3224,
+      "repurchase": 111.3224,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 109.0635,
-      "repurchase": 109.0635,
-      "validityDate": "Dec 03, 2026"
+      "nav": 109.0976,
+      "repurchase": 109.0976,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-islamic-sarmaya-mehfooz-fund-js-islamic-sarmaya-mehfooz-plan-1-shariah": {
-      "nav": 100.9144,
-      "repurchase": 100.9144,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.8071,
+      "repurchase": 100.8071,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-islamic-sarmaya-mehfooz-fund-plan-2-2020-shariah-compliant-capital-pro": {
-      "nav": 99.7384,
-      "repurchase": 99.7384,
-      "validityDate": "Dec 03, 2026"
+      "nav": 99.6648,
+      "repurchase": 99.6648,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-large-cap-fund-equity": {
-      "nav": 403.6057,
-      "repurchase": 403.6057,
-      "validityDate": "Dec 03, 2026"
+      "nav": 400.9828,
+      "repurchase": 400.9828,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-microfinance-sector-fund-income": {
-      "nav": 126.9151,
-      "repurchase": 126.9151,
-      "validityDate": "Dec 03, 2026"
+      "nav": 126.9577,
+      "repurchase": 126.9577,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-js-money-market-fund-money-market": {
-      "nav": 127.7639,
-      "repurchase": 127.7639,
-      "validityDate": "Dec 03, 2026"
+      "nav": 127.8062,
+      "repurchase": 127.8062,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:js-investments-limited-unit-trust-of-pakistan-balanced": {
-      "nav": 414.5266,
-      "repurchase": 414.5266,
-      "validityDate": "Dec 03, 2026"
+      "nav": 412.6092,
+      "repurchase": 412.6092,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-asset-allocation-developed-markets-fund-asset-allocation": {
-      "nav": 195.2149,
-      "repurchase": 195.2149,
-      "validityDate": "Dec 03, 2026"
+      "nav": 194.4313,
+      "repurchase": 194.4313,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-equity-fund-equity": {
-      "nav": 309.2851,
-      "repurchase": 309.2851,
-      "validityDate": "Dec 03, 2026"
+      "nav": 308.4429,
+      "repurchase": 308.4429,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-income-fund-income": {
-      "nav": 107.2338,
-      "repurchase": 107.2338,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.2647,
+      "repurchase": 107.2647,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 105.8931,
-      "repurchase": 105.8931,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.9199,
+      "repurchase": 105.9199,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-islamic-tactical-fund-shariah-compliant-asset-allocation": {
-      "nav": 90.7026,
-      "repurchase": 90.7026,
-      "validityDate": "Dec 03, 2026"
+      "nav": 90.6726,
+      "repurchase": 90.6726,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-money-market-fund-money-market": {
-      "nav": 107.6104,
-      "repurchase": 107.6104,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.6432,
+      "repurchase": 107.6432,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lakson-investments-limited-lakson-tactical-fund-asset-allocation": {
-      "nav": 100.7043,
-      "repurchase": 100.7043,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.7122,
+      "repurchase": 100.7122,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-capital-protected-fund-plan-i-shariah-compliant-capital-": {
-      "nav": 101.8285,
-      "repurchase": 101.8285,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.9552,
+      "repurchase": 101.9552,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 104.8532,
-      "repurchase": 104.8532,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.8866,
+      "repurchase": 104.8866,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-dividend-yield-fund-shariah-compliant-equity": {
-      "nav": 96.28,
-      "repurchase": 96.28,
-      "validityDate": "Dec 03, 2026"
+      "nav": 97.28,
+      "repurchase": 97.28,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 95.12,
-      "repurchase": 95.12,
-      "validityDate": "Dec 03, 2026"
+      "nav": 95.7,
+      "repurchase": 95.7,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-fixed-term-fund-plan-29-shariah-compliant-fixed-rate-ret": {
-      "nav": 102.3378,
-      "repurchase": 102.3378,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.4367,
+      "repurchase": 102.4367,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-fixed-term-fund-plan-30-shariah-compliant-fixed-rate-ret": {
-      "nav": 101.122,
-      "repurchase": 101.122,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.2105,
+      "repurchase": 101.2105,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-fixed-term-fund-plan-33-shariah-compliant-fixed-rate-ret": {
-      "nav": 100.4505,
-      "repurchase": 100.4505,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.4826,
+      "repurchase": 100.4826,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-income-fund-shariah-compliant-income": {
-      "nav": 104.847,
-      "repurchase": 104.847,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.8825,
+      "repurchase": 104.8825,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 105.0291,
-      "repurchase": 105.0291,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.0609,
+      "repurchase": 105.0609,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:lucky-investments-limited-lucky-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 132.46,
-      "repurchase": 132.46,
-      "validityDate": "Dec 03, 2026"
+      "nav": 132.77,
+      "repurchase": 132.77,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mahaana-wealth-limited-mahaana-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 112.0879,
-      "repurchase": 112.0879,
-      "validityDate": "Dec 03, 2026"
+      "nav": 112.1217,
+      "repurchase": 112.1217,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mahaana-wealth-limited-mahaana-islamic-gold-fund-shariah-compliant-commodities": {
-      "nav": 8.8038,
-      "repurchase": 8.8038,
-      "validityDate": "Dec 03, 2026"
+      "nav": 8.7761,
+      "repurchase": 8.7761,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-cash-management-optimizer-shariah-compliant-money-mark": {
-      "nav": 105.1664,
-      "repurchase": 105.1664,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.1965,
+      "repurchase": 105.1965,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-daily-dividend-fund-shariah-compliant-income": {
       "nav": 100,
       "repurchase": 100,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-government-securities-plan-i-shariah-compliant-income": {
-      "nav": 105.735,
-      "repurchase": 105.735,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.7859,
+      "repurchase": 105.7859,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-asset-allocation-fund-shariah-compliant-asset-": {
-      "nav": 214.174,
-      "repurchase": 214.174,
-      "validityDate": "Dec 03, 2026"
+      "nav": 214.2023,
+      "repurchase": 214.2023,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 102.5465,
-      "repurchase": 102.5465,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.5759,
+      "repurchase": 102.5759,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 94.1154,
-      "repurchase": 94.1154,
-      "validityDate": "Dec 03, 2026"
+      "nav": 94.4327,
+      "repurchase": 94.4327,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-income-fund-shariah-compliant-income": {
-      "nav": 109.4943,
-      "repurchase": 109.4943,
-      "validityDate": "Dec 03, 2026"
+      "nav": 109.5437,
+      "repurchase": 109.5437,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-investment-savings-fund-shariah-compliant-inco": {
-      "nav": 104.992,
-      "repurchase": 104.992,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.0743,
+      "repurchase": 105.0743,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-money-market-fund-shariah-compliant-money-mark": {
       "nav": 99.51,
       "repurchase": 99.51,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 29.96,
-      "repurchase": 29.96,
-      "validityDate": "Dec 03, 2026"
+      "nav": 30.01,
+      "repurchase": 30.01,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-opportunity-fund-dividend-strategy-plan-shariah-compli": {
-      "nav": 224.645,
-      "repurchase": 224.645,
-      "validityDate": "Dec 03, 2026"
+      "nav": 225.8637,
+      "repurchase": 225.8637,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-smart-portfolio-shariah-compliant-fund-of-funds": {
-      "nav": 175.5409,
-      "repurchase": 175.5409,
-      "validityDate": "Dec 03, 2026"
+      "nav": 175.6692,
+      "repurchase": 175.6692,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-wada-fund-alhamra-wada-plan-xxiii-shariah-compliant-fi": {
-      "nav": 101.353,
-      "repurchase": 101.353,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.4496,
+      "repurchase": 101.4496,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-wada-fund-alhamra-wada-plan-xxiv-shariah-compliant-fix": {
-      "nav": 100.9505,
-      "repurchase": 100.9505,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.0423,
+      "repurchase": 101.0423,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-alhamra-wada-plan-xxii-shariah-compliant-fixed-rate-return": {
-      "nav": 102.6543,
-      "repurchase": 102.6543,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.6849,
+      "repurchase": 102.6849,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-cash-management-optimizer-money-market": {
-      "nav": 107.2436,
-      "repurchase": 107.2436,
-      "validityDate": "Dec 03, 2026"
+      "nav": 107.2741,
+      "repurchase": 107.2741,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-fund-plan-xvii-fixed-rate-return": {
-      "nav": 101.0476,
-      "repurchase": 101.0476,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.0786,
+      "repurchase": 101.0786,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-fund-plan-xviii-fixed-rate-return": {
-      "nav": 100.9283,
-      "repurchase": 100.9283,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.9607,
+      "repurchase": 100.9607,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-plan-xii-fixed-rate-return": {
-      "nav": 104.1804,
-      "repurchase": 104.1804,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.2109,
+      "repurchase": 104.2109,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-plan-xiii-fixed-rate-return": {
-      "nav": 102.8284,
-      "repurchase": 102.8284,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.8552,
+      "repurchase": 102.8552,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-plan-xiv-fixed-rate-return": {
-      "nav": 102.851,
-      "repurchase": 102.851,
-      "validityDate": "Dec 03, 2026"
+      "nav": 102.8824,
+      "repurchase": 102.8824,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-plan-xv-fixed-rate-return": {
-      "nav": 101.7155,
-      "repurchase": 101.7155,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.7467,
+      "repurchase": 101.7467,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-fixed-return-plan-xvi-fixed-rate-return": {
-      "nav": 101.4599,
-      "repurchase": 101.4599,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.4912,
+      "repurchase": 101.4912,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-dcf-income-fund-income": {
-      "nav": 114.1696,
-      "repurchase": 114.1696,
-      "validityDate": "Dec 03, 2026"
+      "nav": 114.2082,
+      "repurchase": 114.2082,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-financial-sector-fund-equity": {
-      "nav": 91.1789,
-      "repurchase": 91.1789,
-      "validityDate": "Dec 03, 2026"
+      "nav": 91.7239,
+      "repurchase": 91.7239,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-government-securities-plan-i-income": {
-      "nav": 105.0654,
-      "repurchase": 105.0654,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.0865,
+      "repurchase": 105.0865,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-investment-savings-plan-i-aggressive-fixed-income": {
-      "nav": 105.63,
-      "repurchase": 105.63,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.6627,
+      "repurchase": 105.6627,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-money-market-fund-money-market": {
-      "nav": 104.6418,
-      "repurchase": 104.6418,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.6745,
+      "repurchase": 104.6745,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-pakistan-asset-allocation-fund-asset-allocation": {
-      "nav": 238.8402,
-      "repurchase": 238.8402,
-      "validityDate": "Dec 03, 2026"
+      "nav": 238.1026,
+      "repurchase": 238.1026,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-pakistan-opportunity-fund-mcb-pakistan-dividend-yield-plan": {
-      "nav": 359.6127,
-      "repurchase": 359.6127,
-      "validityDate": "Dec 03, 2026"
+      "nav": 359.6971,
+      "repurchase": 359.6971,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-pakistan-sovereign-fund-income": {
-      "nav": 57.11,
-      "repurchase": 57.11,
-      "validityDate": "Dec 03, 2026"
+      "nav": 57.14,
+      "repurchase": 57.14,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-mcb-pakistan-stock-market-fund-equity": {
-      "nav": 365.445,
-      "repurchase": 365.445,
-      "validityDate": "Dec 03, 2026"
+      "nav": 364.2585,
+      "repurchase": 364.2585,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-pakistan-capital-market-fund-balanced": {
-      "nav": 30.35,
-      "repurchase": 30.35,
-      "validityDate": "Dec 03, 2026"
+      "nav": 30.2,
+      "repurchase": 30.2,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-pakistan-cash-management-fund-money-market": {
       "nav": 50.4678,
       "repurchase": 50.4678,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-pakistan-income-enhancement-fund-aggressive-fixed-income": {
-      "nav": 57.3132,
-      "repurchase": 57.3132,
-      "validityDate": "Dec 03, 2026"
+      "nav": 57.3312,
+      "repurchase": 57.3312,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:mcb-investment-management-limited-pakistan-income-fund-income": {
-      "nav": 57.8478,
-      "repurchase": 57.8478,
-      "validityDate": "Dec 03, 2026"
+      "nav": 57.8745,
+      "repurchase": 57.8745,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-national-investment-unit-trust-equity": {
-      "nav": 151.56,
-      "repurchase": 151.56,
-      "validityDate": "Dec 03, 2026"
+      "nav": 151.82,
+      "repurchase": 151.82,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-government-bond-fund-income": {
-      "nav": 10.5662,
-      "repurchase": 10.5662,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5694,
+      "repurchase": 10.5694,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-income-fund-income": {
-      "nav": 10.8753,
-      "repurchase": 10.8753,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.8642,
+      "repurchase": 10.8642,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-asset-allocation-fund-asset-allocation": {
-      "nav": 16.511,
-      "repurchase": 16.511,
-      "validityDate": "Dec 03, 2026"
+      "nav": 16.4879,
+      "repurchase": 16.4879,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-islamic-equity-fund-shariah-compliant-equity": {
-      "nav": 19.13,
-      "repurchase": 19.13,
-      "validityDate": "Dec 03, 2026"
+      "nav": 19.2,
+      "repurchase": 19.2,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-islamic-fixed-term-fund-plan-ii-shariah-compliant-fixed-ra": {
-      "nav": 101.1774,
-      "repurchase": 101.1774,
-      "validityDate": "Dec 03, 2026"
+      "nav": 101.2687,
+      "repurchase": 101.2687,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-islamic-income-fund-shariah-compliant-income": {
-      "nav": 10.1541,
-      "repurchase": 10.1541,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.1597,
+      "repurchase": 10.1597,
+      "validityDate": "Dec 04, 2026"
+    },
+    "MF:national-investment-trust-limited-nit-islamic-money-market-fund-shariah-compliant-money-market": {
+      "nav": 106.3902,
+      "repurchase": 106.3902,
+      "validityDate": "Dec 04, 2026"
+    },
+    "MF:national-investment-trust-limited-nit-money-market-fund-money-market": {
+      "nav": 10.2378,
+      "repurchase": 10.2378,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:national-investment-trust-limited-nit-social-impact-fund-income": {
-      "nav": 10.8346,
-      "repurchase": 10.8346,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.8381,
+      "repurchase": 10.8381,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-balanced-fund-balanced": {
-      "nav": 42.3935,
-      "repurchase": 42.3935,
-      "validityDate": "Dec 03, 2026"
+      "nav": 42.3352,
+      "repurchase": 42.3352,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-cash-plan-i-money-market": {
-      "nav": 10.5767,
-      "repurchase": 10.5767,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5797,
+      "repurchase": 10.5797,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-cash-plan-ii-money-market": {
       "nav": 10,
       "repurchase": 10,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-financial-sector-fund-equity": {
-      "nav": 24.0039,
-      "repurchase": 24.0039,
-      "validityDate": "Dec 03, 2026"
+      "nav": 23.9658,
+      "repurchase": 23.9658,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-financial-sector-income-fund-income": {
-      "nav": 11.2265,
-      "repurchase": 11.2265,
-      "validityDate": "Dec 03, 2026"
+      "nav": 11.2298,
+      "repurchase": 11.2298,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-financial-sector-income-plus-fund-income": {
-      "nav": 10.5228,
-      "repurchase": 10.5228,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5261,
+      "repurchase": 10.5261,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-ic-nbp-mustahkam-fund-fixed-rate-return": {
       "nav": 10.1364,
       "repurchase": 10.1364,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-iic-nbp-mustahkam-fund-fixed-rate-return": {
       "nav": 10.1026,
       "repurchase": 10.1026,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-iiic-nbp-mustahkam-fund-fixed-rate-return": {
       "nav": 10.0612,
       "repurchase": 10.0612,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-vib-nbp-mustahkam-fund-i-fixed-rate-retur": {
       "nav": 10.4986,
       "repurchase": 10.4986,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-xivb-fixed-rate-return": {
       "nav": 10.5009,
       "repurchase": 10.5009,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-fixed-term-munafa-plan-xxa-nbp-mustahkam-fund-ii-fixed-rate-retu": {
       "nav": 10.7246,
       "repurchase": 10.7246,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-government-securities-liquid-fund-money-market": {
-      "nav": 10.7966,
-      "repurchase": 10.7966,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.7996,
+      "repurchase": 10.7996,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-government-securities-plan-iv-income": {
-      "nav": 10.4972,
-      "repurchase": 10.4972,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.4994,
+      "repurchase": 10.4994,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-government-securities-savings-fund-income": {
-      "nav": 10.9288,
-      "repurchase": 10.9288,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.9307,
+      "repurchase": 10.9307,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-income-opportunity-fund-income": {
-      "nav": 11.4247,
-      "repurchase": 11.4247,
-      "validityDate": "Dec 03, 2026"
+      "nav": 11.4278,
+      "repurchase": 11.4278,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-income-plan-i-income": {
-      "nav": 10.1671,
-      "repurchase": 10.1671,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.1701,
+      "repurchase": 10.1701,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-daily-dividend-fund-shariah-compliant-money-market": {
       "nav": 10,
       "repurchase": 10,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 22.4014,
-      "repurchase": 22.4014,
-      "validityDate": "Dec 03, 2026"
+      "nav": 22.5442,
+      "repurchase": 22.5442,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-fixed-term-munafa-plan-ic-nbp-islamic-mustahkam-fund-sha": {
       "nav": 10.0445,
       "repurchase": 10.0445,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-fixed-term-munafa-plan-ixb-nbp-islamic-mustahkam-fund-sh": {
       "nav": 10.1067,
       "repurchase": 10.1067,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-fixed-term-munafa-plan-xb-nbp-islamic-mustahkam-fund-sha": {
       "nav": 10.0926,
       "repurchase": 10.0926,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-gold-fund-shariah-compliant-commodities": {
-      "nav": 8.6366,
-      "repurchase": 8.6366,
-      "validityDate": "Dec 03, 2026"
+      "nav": 8.61,
+      "repurchase": 8.61,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-government-securities-plan-iii-shariah-compliant-income": {
-      "nav": 10.5022,
-      "repurchase": 10.5022,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5059,
+      "repurchase": 10.5059,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-income-fund-shariah-compliant-income": {
-      "nav": 10.5754,
-      "repurchase": 10.5754,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5784,
+      "repurchase": 10.5784,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-mahana-amdani-fund-shariah-compliant-income": {
-      "nav": 10.5993,
-      "repurchase": 10.5993,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.6023,
+      "repurchase": 10.6023,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 10.6821,
-      "repurchase": 10.6821,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.6854,
+      "repurchase": 10.6854,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-money-market-liquid-fund-shariah-compliant-money-market": {
-      "nav": 10.2283,
-      "repurchase": 10.2283,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.2314,
+      "repurchase": 10.2314,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-principal-protection-fund-i-nbp-islamic-principal-protec": {
-      "nav": 10.2266,
-      "repurchase": 10.2266,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.2514,
+      "repurchase": 10.2514,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-sarmaya-izafa-fund-shariah-compliant-asset-allocation": {
-      "nav": 34.3982,
-      "repurchase": 34.3982,
-      "validityDate": "Dec 03, 2026"
+      "nav": 34.4941,
+      "repurchase": 34.4941,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-savings-fund-shariah-compliant-income": {
-      "nav": 10.0338,
-      "repurchase": 10.0338,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.0366,
+      "repurchase": 10.0366,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 24.4612,
-      "repurchase": 24.4612,
-      "validityDate": "Dec 03, 2026"
+      "nav": 24.5654,
+      "repurchase": 24.5654,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-mahana-amdani-fund-income": {
-      "nav": 10.8317,
-      "repurchase": 10.8317,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.835,
+      "repurchase": 10.835,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-money-market-fund-money-market": {
-      "nav": 10.5355,
-      "repurchase": 10.5355,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.5386,
+      "repurchase": 10.5386,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-money-market-liquid-fund-money-market": {
-      "nav": 10.4913,
-      "repurchase": 10.4913,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.4946,
+      "repurchase": 10.4946,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-riba-free-savings-fund-shariah-compliant-income": {
-      "nav": 10.8535,
-      "repurchase": 10.8535,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.8567,
+      "repurchase": 10.8567,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-sarmaya-izafa-fund-asset-allocation": {
-      "nav": 38.6932,
-      "repurchase": 38.6932,
-      "validityDate": "Dec 03, 2026"
+      "nav": 38.6283,
+      "repurchase": 38.6283,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-savings-fund-income": {
-      "nav": 10.3786,
-      "repurchase": 10.3786,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.3815,
+      "repurchase": 10.3815,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-savings-plus-fund-income": {
-      "nav": 10.2291,
-      "repurchase": 10.2291,
-      "validityDate": "Dec 03, 2026"
+      "nav": 10.2322,
+      "repurchase": 10.2322,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:nbp-fund-management-limited-nbp-stock-fund-equity": {
-      "nav": 41.6689,
-      "repurchase": 41.6689,
-      "validityDate": "Dec 03, 2026"
+      "nav": 41.5661,
+      "repurchase": 41.5661,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-askari-cash-fund-money-market": {
-      "nav": 108.3184,
-      "repurchase": 108.3184,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.348,
+      "repurchase": 108.348,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-askari-high-yield-scheme-aggressive-fixed-income": {
-      "nav": 109.2205,
-      "repurchase": 109.2205,
-      "validityDate": "Dec 03, 2026"
+      "nav": 108.7964,
+      "repurchase": 108.7964,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-askari-sovereign-yield-enhancer-income": {
-      "nav": 109.2626,
-      "repurchase": 109.2626,
-      "validityDate": "Dec 03, 2026"
+      "nav": 109.2939,
+      "repurchase": 109.2939,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-advantage-asset-allocation-fund-asset-allocat": {
-      "nav": 39.043,
-      "repurchase": 39.043,
-      "validityDate": "Dec 03, 2026"
+      "nav": 38.9565,
+      "repurchase": 38.9565,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-advantage-islamic-income-fund-shariah-complia": {
-      "nav": 54.8805,
-      "repurchase": 54.8805,
-      "validityDate": "Dec 03, 2026"
+      "nav": 54.8888,
+      "repurchase": 54.8888,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-daily-dividend-fund-shariah-compliant-money-m": {
-      "nav": 9.9591,
-      "repurchase": 9.9591,
-      "validityDate": "Dec 03, 2026"
+      "nav": 9.959,
+      "repurchase": 9.959,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-income-fund-income": {
-      "nav": 11.2547,
-      "repurchase": 11.2547,
-      "validityDate": "Dec 03, 2026"
+      "nav": 11.2569,
+      "repurchase": 11.2569,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-islamic-asset-allocation-fund-shariah-complia": {
-      "nav": 37.3854,
-      "repurchase": 37.3854,
-      "validityDate": "Dec 03, 2026"
+      "nav": 37.2769,
+      "repurchase": 37.2769,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-oman-asset-management-company-limited-pak-oman-micro-finance-fund-income": {
-      "nav": 106.2273,
-      "repurchase": 106.2273,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.2602,
+      "repurchase": 106.2602,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-asset-allocation-plan-i-pqaap-ia-shariah-co": {
-      "nav": 122.3373,
-      "repurchase": 122.3373,
-      "validityDate": "Dec 03, 2026"
+      "nav": 122.3756,
+      "repurchase": 122.3756,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-asset-allocation-plan-ii-pqaap-iia-shariah-": {
-      "nav": 121.0123,
-      "repurchase": 121.0123,
-      "validityDate": "Dec 03, 2026"
+      "nav": 121.0501,
+      "repurchase": 121.0501,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-cash-plan-shariah-compliant-money-market": {
-      "nav": 122.0966,
-      "repurchase": 122.0966,
-      "validityDate": "Dec 03, 2026"
+      "nav": 122.1348,
+      "repurchase": 122.1348,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-daily-dividend-plan-shariah-compliant-money": {
       "nav": 100,
       "repurchase": 100,
-      "validityDate": "Dec 03, 2026"
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-income-plan-shariah-compliant-income": {
-      "nav": 123.274,
-      "repurchase": 123.274,
-      "validityDate": "Dec 03, 2026"
+      "nav": 123.3194,
+      "repurchase": 123.3194,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-islamic-fixed-term-fund-plan-iii-shariah-co": {
-      "nav": 100.4612,
-      "repurchase": 100.4612,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.4942,
+      "repurchase": 100.4942,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-islamic-stock-fund-shariah-compliant-equity": {
-      "nav": 212.7393,
-      "repurchase": 212.7393,
-      "validityDate": "Dec 03, 2026"
+      "nav": 213.7843,
+      "repurchase": 213.7843,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:pak-qatar-asset-management-company-limited-pak-qatar-asset-allocation-plan-iii-pqaap-iiia-sharia": {
-      "nav": 135.9817,
-      "repurchase": 135.9817,
-      "validityDate": "Dec 03, 2026"
+      "nav": 136.3655,
+      "repurchase": 136.3655,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-aggressive-income-fund-shariah-compliant-aggressive-f": {
-      "nav": 105.6063,
-      "repurchase": 105.6063,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.6399,
+      "repurchase": 105.6399,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-aggressive-income-plan-i-shariah-compliant-aggressive": {
-      "nav": 103.2897,
-      "repurchase": 103.2897,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.3208,
+      "repurchase": 103.3208,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-asset-allocation-fund-shariah-compliant-asset-allocat": {
-      "nav": 202.5071,
-      "repurchase": 202.5071,
-      "validityDate": "Dec 03, 2026"
+      "nav": 202.714,
+      "repurchase": 202.714,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-cash-fund-shariah-compliant-money-market": {
-      "nav": 105.775,
-      "repurchase": 105.775,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.8038,
+      "repurchase": 105.8038,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-cash-plan-i-shariah-compliant-money-market": {
-      "nav": 105.1895,
-      "repurchase": 105.1895,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.2211,
+      "repurchase": 105.2211,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-energy-fund-shariah-compliant-equity": {
-      "nav": 325.4227,
-      "repurchase": 325.4227,
-      "validityDate": "Dec 03, 2026"
+      "nav": 326.8154,
+      "repurchase": 326.8154,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-income-fund-shariah-compliant-income": {
-      "nav": 105.4381,
-      "repurchase": 105.4381,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.4716,
+      "repurchase": 105.4716,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-money-market-fund-shariah-compliant-money-market": {
-      "nav": 100.8588,
-      "repurchase": 100.8588,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.8909,
+      "repurchase": 100.8909,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-islamic-sovereign-fund-shariah-compliant-income": {
-      "nav": 106.0375,
-      "repurchase": 106.0375,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.0681,
+      "repurchase": 106.0681,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-al-ameen-shariah-stock-fund-shariah-compliant-equity": {
-      "nav": 476.94,
-      "repurchase": 476.94,
-      "validityDate": "Dec 03, 2026"
+      "nav": 478.22,
+      "repurchase": 478.22,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-asset-allocation-fund-asset-allocation": {
-      "nav": 302.8365,
-      "repurchase": 302.8365,
-      "validityDate": "Dec 03, 2026"
+      "nav": 301.4897,
+      "repurchase": 301.4897,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-cash-fund-money-market": {
-      "nav": 105.6553,
-      "repurchase": 105.6553,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.6892,
+      "repurchase": 105.6892,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-financial-sector-fund-equity": {
-      "nav": 307.0323,
-      "repurchase": 307.0323,
-      "validityDate": "Dec 03, 2026"
+      "nav": 306.0788,
+      "repurchase": 306.0788,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-fixed-return-plan-iii-aa-fixed-rate-return": {
-      "nav": 100.5688,
-      "repurchase": 100.5688,
-      "validityDate": "Dec 03, 2026"
+      "nav": 100.6007,
+      "repurchase": 100.6007,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-fixed-return-plan-iii-y-fixed-rate-return": {
-      "nav": 128.9052,
-      "repurchase": 128.9052,
-      "validityDate": "Dec 03, 2026"
+      "nav": 129.0437,
+      "repurchase": 129.0437,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-fixed-return-plan-iii-z-fixed-rate-return": {
-      "nav": 103.4787,
-      "repurchase": 103.4787,
-      "validityDate": "Dec 03, 2026"
+      "nav": 103.4892,
+      "repurchase": 103.4892,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-government-securities-fund-income": {
-      "nav": 110.3985,
-      "repurchase": 110.3985,
-      "validityDate": "Dec 03, 2026"
+      "nav": 110.4299,
+      "repurchase": 110.4299,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-growth-income-fund-aggressive-fixed-income": {
-      "nav": 89.2662,
-      "repurchase": 89.2662,
-      "validityDate": "Dec 03, 2026"
+      "nav": 89.29,
+      "repurchase": 89.29,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-income-opportunity-fund-income": {
-      "nav": 116.0492,
-      "repurchase": 116.0492,
-      "validityDate": "Dec 03, 2026"
+      "nav": 116.0914,
+      "repurchase": 116.0914,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-liquidity-fund-money-market": {
-      "nav": 104.8784,
-      "repurchase": 104.8784,
-      "validityDate": "Dec 03, 2026"
+      "nav": 104.9124,
+      "repurchase": 104.9124,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-liquidity-plus-fund-money-market": {
-      "nav": 106.2526,
-      "repurchase": 106.2526,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.2851,
+      "repurchase": 106.2851,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-money-market-fund-money-market": {
-      "nav": 105.7574,
-      "repurchase": 105.7574,
-      "validityDate": "Dec 03, 2026"
+      "nav": 105.7885,
+      "repurchase": 105.7885,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-special-savings-plan-x-capital-protected-income": {
-      "nav": 106.5741,
-      "repurchase": 106.5741,
-      "validityDate": "Dec 03, 2026"
+      "nav": 106.5987,
+      "repurchase": 106.5987,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:ubl-fund-managers-limited-ubl-stock-advantage-fund-equity": {
-      "nav": 250.38,
-      "repurchase": 250.38,
-      "validityDate": "Dec 03, 2026"
+      "nav": 249.04,
+      "repurchase": 249.04,
+      "validityDate": "Dec 04, 2026"
     },
     "MF:al-habib-asset-management-limited-al-habib-islamic-munafa-fund-plan-10-shariah-compliant-fixed-r": {
       "nav": 101.1593,
