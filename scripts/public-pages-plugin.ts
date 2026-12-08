@@ -6,7 +6,7 @@ import { MARKET_TAB_PAGES } from '../config/marketTabs.js';
 import { renderMarketTabHtml } from '../lib/marketTabPages.js';
 import { guidePages } from '../config/guidePages.js';
 import { editorialPages, toolPages } from '../config/editorialPages.js';
-import { renderPublicPage, renderGuideHub, renderGuidePage, renderVideoGuide, renderHowItWorks, renderEditorialPage, resolvePublicHtml } from '../lib/publicSite.js';
+import { renderPublicPage, renderGuideHub, renderGuidePage, renderVideoGuide, renderHowItWorks, renderEditorialPage, renderCorrectionsPage, resolvePublicHtml } from '../lib/publicSite.js';
 
 export function publicPagesPlugin(): Plugin {
   return {
@@ -26,6 +26,7 @@ export function publicPagesPlugin(): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'how-it-works.html', source: renderHowItWorks() });
       this.emitFile({ type: 'asset', fileName: 'how-to-use.html', source: renderVideoGuide() });
+      this.emitFile({ type: 'asset', fileName: 'corrections.html', source: renderCorrectionsPage() });
       for (const slug of Object.keys(publicPages)) {
         this.emitFile({ type: 'asset', fileName: `${slug}.html`, source: renderPublicPage(slug) });
       }
