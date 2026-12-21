@@ -5,10 +5,10 @@ import { GoogleAuthButton } from './GoogleAuthButton';
 import { AppView, PortfolioType } from '../types';
 import {
   LayoutDashboard, History, Bell, Calculator,
-  LineChart, Settings, Briefcase, Key, X, ChevronDown,
+  LineChart, Briefcase, Key, X, Search,
   ChevronsLeft, ChevronsRight, LogOut, Save, Loader2, RefreshCw,
-  FolderOpen, ChartCandlestick, CheckCircle2, Radar, TrendingUp, Sparkles, Star, Layers,
-  Compass, Wrench, BarChart3, LayoutGrid, UsersRound, FlaskConical, Beaker, UserRound, MessageSquare, CirclePlay, Globe2, Plug
+  FolderOpen, ChartCandlestick, CheckCircle2, Radar, TrendingUp, Sparkles, Star, Layers, GitCompare,
+  LayoutGrid, UsersRound, FlaskConical, Beaker, UserRound, MessageSquare, CirclePlay, Globe2, Plug
 } from 'lucide-react';
 import { Logo } from './ui/Logo';
 import {
@@ -41,22 +41,18 @@ interface SidebarProps {
   onDownloadPending?: () => void;
   onLoadCloud?: () => void;
   hasApiKeys: boolean;
+  /** Shown as a small count next to Holdings / Watchlist. */
+  holdingsCount?: number;
+  watchlistCount?: number;
 }
 
-interface Leaf { id: AppView; label: string; icon: React.ReactNode; alert?: boolean; }
-interface NavItem {
-  id: AppView | 'PROFILE';
-  label: string;
-  icon: React.ReactNode;
-  alert?: boolean;
-  children?: Leaf[];
-}
-interface NavGroup { key: string; label: string; Icon: import('lucide-react').LucideIcon; gear?: boolean; items: NavItem[]; }
+interface Leaf { id: AppView; label: string; icon: React.ReactNode; alert?: boolean; count?: number; }
+interface NavSection { key: string; label: string; items: Leaf[]; }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentView, onViewChange, portfolioType = 'PSX',
   isOpen, onClose,
-  isSidebarCollapsed, onToggleCollapse, driveUser, authUser, isOwner, onLogin, onLogout, isCloudSyncing, hasApiKeys,
+  isSidebarCollapsed, onToggleCollapse, driveUser, authUser, isOwner, onLogin, onLogout, isCloudSyncing, hasApiKeys, holdingsCount, watchlistCount,
   cloudSyncError, lastCloudSave, pendingRevision, pendingQueuedAt, onCloudRetry, onDownloadPending, onLoadCloud
 }) => {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -85,123 +81,135 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [isDesktop, isOpen]);
 
   const isFundPortfolio = portfolioType === 'MUTUAL_FUND';
-  const isProfileView = !isFundPortfolio && (currentView === 'STOCKS' || currentView === 'SECTOR');
 
-  // Which group each view belongs to (so we can auto-open the active one).
-  const groupOfView: Record<string, string> = {
-    TRADING_LAB: 'Testing', DASHBOARD: 'Menu', HOLDINGS: 'Menu', PRACTICE: 'Menu', STOCKS: 'Menu', SECTOR: 'Menu', MARKETS: 'Menu',
-    CALCS: 'Tools', SIGNALS: 'Tools', INSIDERS: 'Tools', WATCHLIST: 'Tools', ALERTS: 'Tools', AI_AGENT: 'Tools', SIMULATOR: 'Tools', CALCULATOR: 'Tools', CHARTS: 'Tools', BACKTEST: 'Tools',
-    REALIZED: 'Reports', HISTORY: 'Reports',
-    BROKERS: 'Settings', API_KEYS: 'Settings', DASH_CUSTOMIZE: 'Settings', ADMIN_USERS: 'Settings', PROFILE_SETTINGS: 'Settings', AI_CONNECT: 'Settings', SUGGESTIONS: 'Settings', HOW_IT_WORKS: 'Settings',
-  };
-
-  // Everything collapsed by default — only the group holding the active view is open.
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
-    const base = { Menu: false, Tools: false, Testing: false, Reports: false, Settings: false } as Record<string, boolean>;
-    const g = groupOfView[currentView];
-    if (g) base[g] = true;
-    return base;
-  });
-  const [profileOpen, setProfileOpen] = useState(isProfileView);
-
-  // Keep the active group (and Profile sub-menu) open as the view changes,
-  // without forcing the others shut.
-  useEffect(() => {
-    const g = groupOfView[currentView];
-    if (g) setOpenGroups(prev => ({ ...prev, [g]: true }));
-    if (isProfileView) setProfileOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentView, isProfileView]);
-
-  const groups: NavGroup[] = useMemo(() => {
-    const menuItems: NavItem[] = [
-      { id: 'DASHBOARD', label: 'Dashboard', icon: <LayoutDashboard size={22} /> },
-      { id: 'HOLDINGS', label: isFundPortfolio ? 'Fund Holdings' : 'Holdings', icon: <FolderOpen size={22} /> },
-      { id: 'PRACTICE', label: 'Practice Trading', icon: <FlaskConical size={22} /> },
-      { id: 'MARKETS', label: 'Markets', icon: <Globe2 size={22} /> },
+  // One flat list of sections, always open: no group chevrons to hunt through.
+  const sections: NavSection[] = useMemo(() => {
+    const overview: Leaf[] = [
+      { id: 'DASHBOARD', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
+      { id: 'HOLDINGS', label: isFundPortfolio ? 'Fund Holdings' : 'Holdings', icon: <FolderOpen size={20} />, count: holdingsCount },
     ];
+    if (!isFundPortfolio) overview.push({ id: 'WATCHLIST', label: 'Watchlist', icon: <Star size={20} />, count: watchlistCount });
+
+    const markets: Leaf[] = [{ id: 'MARKETS', label: 'Markets', icon: <Globe2 size={20} /> }];
     if (!isFundPortfolio) {
-      menuItems.push({
-        id: 'PROFILE', label: 'Profile', icon: <ChartCandlestick size={22} />, children: [
-          { id: 'STOCKS', label: 'Stocks', icon: <LineChart size={20} /> },
-          { id: 'SECTOR', label: 'Sector', icon: <Layers size={20} /> },
-        ]
-      });
+      markets.push(
+        { id: 'CHARTS', label: 'Charts', icon: <ChartCandlestick size={20} /> },
+        { id: 'SIGNALS', label: 'Market Signals', icon: <Radar size={20} /> },
+      );
+    }
+    markets.push({ id: 'INSIDERS', label: 'Insider Trades', icon: <UsersRound size={20} /> });
+    if (!isFundPortfolio) {
+      markets.push(
+        { id: 'STOCKS', label: 'Stocks', icon: <LineChart size={20} /> },
+        { id: 'SECTOR', label: 'Sector', icon: <Layers size={20} /> },
+      );
     }
 
-    const toolItems: Leaf[] = [
-      { id: 'CALCS', label: 'Calculators', icon: <Calculator size={22} /> },
-      { id: 'INSIDERS', label: 'Insider Transactions', icon: <UsersRound size={22} /> },
-    ];
+    const tools: Leaf[] = [{ id: 'CALCS', label: 'Calculators', icon: <Calculator size={20} /> }];
     if (!isFundPortfolio) {
-      toolItems.push(
-        { id: 'SIGNALS', label: 'Market Signals', icon: <Radar size={22} /> },
-        { id: 'BACKTEST', label: 'Strategy Backtest', icon: <FlaskConical size={22} /> },
-        { id: 'CHARTS', label: 'Charts', icon: <ChartCandlestick size={22} /> },
-        { id: 'WATCHLIST', label: 'Watchlist', icon: <Star size={22} /> },
-        { id: 'ALERTS', label: 'Price Alerts', icon: <Bell size={22} /> },
-        { id: 'AI_AGENT', label: 'PSX Assistant', icon: <Sparkles size={22} /> },
-        { id: 'SIMULATOR', label: 'Trading Simulator', icon: <TrendingUp size={22} /> },
-        { id: 'CALCULATOR', label: 'Fair Value Calc', icon: <Calculator size={22} /> },
+      tools.push(
+        { id: 'CALCULATOR', label: 'Fair Value Calc', icon: <Calculator size={20} /> },
+        { id: 'ALERTS', label: 'Price Alerts', icon: <Bell size={20} /> },
+        { id: 'AI_AGENT', label: 'PSX Assistant', icon: <Sparkles size={20} /> },
+      );
+    }
+
+    const testing: Leaf[] = [{ id: 'PRACTICE', label: 'Practice Trading', icon: <FlaskConical size={20} /> }];
+    if (!isFundPortfolio) {
+      testing.push(
+        { id: 'SIMULATOR', label: 'Trading Simulator', icon: <TrendingUp size={20} /> },
+        { id: 'BACKTEST', label: 'Strategy Backtest', icon: <GitCompare size={20} /> },
+        { id: 'TRADING_LAB', label: 'Intraday Lab', icon: <Beaker size={20} /> },
       );
     }
 
     return [
-      { key: 'Menu', label: 'Menu', Icon: Compass, items: menuItems },
-      ...(toolItems.length > 0 ? [{ key: 'Tools', label: 'Tools', Icon: Wrench, items: toolItems }] : []),
-      // An intraday stock-trading lab has nothing to test for mutual-fund portfolios.
-      ...(!isFundPortfolio ? [{ key: 'Testing', label: 'Testing', Icon: FlaskConical, items: [{ id: 'TRADING_LAB' as const, label: 'Intraday Trading Lab', icon: <Beaker size={22} /> }] }] : []),
+      { key: 'Overview', label: 'Overview', items: overview },
+      { key: 'Markets', label: 'Markets & Research', items: markets },
+      { key: 'Tools', label: 'Tools', items: tools },
+      { key: 'Testing', label: 'Testing', items: testing },
       {
-        key: 'Reports', label: 'Reports', Icon: BarChart3, items: [
-          { id: 'REALIZED', label: 'Realized P&L', icon: <CheckCircle2 size={22} /> },
-          { id: 'HISTORY', label: 'Transactions', icon: <History size={22} /> },
+        key: 'Reports', label: 'Reports', items: [
+          { id: 'REALIZED', label: 'Realized P&L', icon: <CheckCircle2 size={20} /> },
+          { id: 'HISTORY', label: 'Transactions', icon: <History size={20} /> },
         ]
       },
       {
-        key: 'Settings', label: 'Settings', Icon: Settings, gear: true, items: [
-          { id: 'HOW_IT_WORKS', label: 'How it works', icon: <CirclePlay size={22} /> },
-          { id: 'PROFILE_SETTINGS', label: 'Profile & Security', icon: <UserRound size={22} /> },
-          { id: 'AI_CONNECT', label: 'AI assistant (Claude, ChatGPT)', icon: <Plug size={22} /> },
-          { id: 'SUGGESTIONS', label: 'Suggestions', icon: <MessageSquare size={22} /> },
-          { id: 'DASH_CUSTOMIZE', label: 'Dashboard Layout', icon: <LayoutGrid size={22} /> },
-          ...(isOwner ? [{ id: 'ADMIN_USERS' as AppView, label: 'Users', icon: <UsersRound size={22} /> }] : []),
-          { id: 'BROKERS', label: isFundPortfolio ? 'Bank / Account' : 'Broker Setup', icon: <Briefcase size={22} /> },
-          { id: 'API_KEYS', label: 'API Keys', icon: <Key size={22} />, alert: !hasApiKeys },
+        key: 'Settings', label: 'Settings', items: [
+          { id: 'HOW_IT_WORKS', label: 'How it works', icon: <CirclePlay size={20} /> },
+          { id: 'PROFILE_SETTINGS', label: 'Profile & Security', icon: <UserRound size={20} /> },
+          { id: 'AI_CONNECT', label: 'AI assistant (Claude, ChatGPT)', icon: <Plug size={20} /> },
+          { id: 'SUGGESTIONS', label: 'Suggestions', icon: <MessageSquare size={20} /> },
+          { id: 'DASH_CUSTOMIZE', label: 'Dashboard Layout', icon: <LayoutGrid size={20} /> },
+          ...(isOwner ? [{ id: 'ADMIN_USERS' as AppView, label: 'Users', icon: <UsersRound size={20} /> }] : []),
+          { id: 'BROKERS', label: isFundPortfolio ? 'Bank / Account' : 'Broker Setup', icon: <Briefcase size={20} /> },
+          { id: 'API_KEYS', label: 'API Keys', icon: <Key size={20} />, alert: !hasApiKeys },
         ]
       },
     ];
-  }, [isFundPortfolio, isOwner, hasApiKeys]);
+  }, [isFundPortfolio, isOwner, hasApiKeys, holdingsCount, watchlistCount]);
 
   const isCollapsed = isSidebarCollapsed && !isOpen;
 
+  // Menu search: type a few letters instead of scrolling. Ctrl+K (⌘K on a Mac) jumps here.
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    return sections.flatMap(s => s.items.filter(i => i.label.toLowerCase().includes(q)).map(i => ({ ...i, section: s.label })));
+  }, [query, sections]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      if (isSidebarCollapsed && !isOpen) onToggleCollapse();
+      // Wait for the wider sidebar to render before focusing the box.
+      requestAnimationFrame(() => searchRef.current?.focus());
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isSidebarCollapsed, isOpen, onToggleCollapse]);
+
   const handleNavClick = (id: AppView) => {
+    setQuery('');
     onViewChange(id);
     if (window.innerWidth < 1024) onClose();
   };
 
-  const toggleGroup = (key: string) => setOpenGroups(g => ({ ...g, [key]: !g[key] }));
+  const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') { event.preventDefault(); setQuery(''); searchRef.current?.blur(); }
+    if (event.key === 'Enter' && matches?.length) { event.preventDefault(); handleNavClick(matches[0].id); }
+  };
 
-  // A single clickable nav row (leaf). `settings` uses the slate active style.
-  const NavButton = ({ item, nested = false, settings = false }: { item: Leaf; nested?: boolean; settings?: boolean }) => {
+  // A single clickable nav row.
+  const NavButton = ({ item }: { item: Leaf }) => {
     const isActive = currentView === item.id;
-    const activeClass = settings
-      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/50 dark:border-slate-700 shadow-sm'
-      : 'bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-500/20 shadow-sm';
     return (
       <button
         title={isCollapsed ? item.label : undefined}
+        aria-current={isActive ? 'page' : undefined}
         onClick={() => handleNavClick(item.id)}
-        className={`w-full flex items-center py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 outline-none
-          ${isCollapsed ? 'justify-center px-0' : nested ? 'gap-3 px-3 pl-6' : 'gap-3 px-3'}
-          ${isActive ? activeClass : 'text-slate-500 dark:text-slate-400 border border-transparent hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800/50 dark:hover:text-slate-200 hover:translate-x-1'}`}
+        className={`relative w-full flex items-center rounded-lg font-semibold text-sm transition-colors duration-150 outline-none
+          ${isCollapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2'}
+          ${isActive
+            ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 hover:text-slate-900 dark:hover:bg-slate-800/50 dark:hover:text-slate-200'}`}
       >
-        <div className="relative flex-shrink-0">
-          <div className={`transition-colors ${isActive ? (settings ? 'text-slate-700 dark:text-slate-300' : 'text-emerald-500 dark:text-emerald-400') : 'text-slate-400'}`}>
-            {item.icon}
-          </div>
-          {item.alert && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>}
-        </div>
-        {!isCollapsed && <span className={`whitespace-nowrap ${item.alert ? 'text-rose-500 font-bold' : ''}`}>{item.label}</span>}
+        {isActive && <span aria-hidden className={`absolute top-1.5 bottom-1.5 w-1 rounded-full bg-emerald-500 ${isCollapsed ? 'left-0' : '-left-3'}`} />}
+        <span className="relative flex-shrink-0">
+          <span className={isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}>{item.icon}</span>
+          {item.alert && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full animate-ping" />}
+        </span>
+        {!isCollapsed && (
+          <>
+            <span className={`truncate ${item.alert ? 'text-rose-500 font-bold' : ''}`}>{item.label}</span>
+            {item.count != null && item.count > 0 && (
+              <span className="ml-auto shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">{item.count}</span>
+            )}
+          </>
+        )}
       </button>
     );
   };
@@ -247,110 +255,54 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
+        {/* Search the menu */}
+        {!isCollapsed && (
+          <div className="px-3 pt-3 pb-1 shrink-0">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={onSearchKeyDown}
+                aria-label="Search the menu"
+                placeholder="Search menu... (Ctrl+K)"
+                className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition-all"
+              />
+            </div>
+          </div>
+        )}
+
         {/* Navigation Area */}
-        <div className="flex-1 overflow-y-auto py-2 px-3 space-y-5 custom-scrollbar">
+        <nav aria-label="Sections" className="flex-1 overflow-y-auto py-2 custom-scrollbar">
 
-          {isCollapsed ? (
-            /* Collapsed: icon-only, but each group header still expands/collapses its icons */
-            <div className="space-y-1">
-              {groups.map((group, gi) => {
-                const open = openGroups[group.key];
-                return (
-                  <div key={group.key}>
-                    {gi > 0 && <div className="my-1.5 mx-3 border-t border-slate-100 dark:border-slate-800/60" />}
-                    {/* Group toggle (section icon + small chevron shows state) */}
-                    <button
-                      onClick={() => toggleGroup(group.key)}
-                      title={`${group.label} — ${open ? 'collapse' : 'expand'}`}
-                      className={`w-full flex items-center justify-center gap-0.5 py-2 rounded-xl transition-all outline-none ${open ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
-                    >
-                      <span className={`relative ${group.gear && !hasApiKeys && !open ? 'text-rose-500 animate-pulse' : ''}`}><group.Icon size={22} /></span>
-                      <ChevronDown size={11} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-                    </button>
-                    {/* Group items (icons). Profile stays a single icon that expands to its children. */}
-                    <div className={`space-y-1 overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-[600px] opacity-100 mt-1' : 'max-h-0 opacity-0'}`}>
-
-                      {group.items.map(item => {
-                        if (item.children) {
-                          const parentActive = isProfileView;
-                          return (
-                            <div key={item.id}>
-                              <button
-                                onClick={() => setProfileOpen(o => !o)}
-                                title={`${item.label} — ${profileOpen ? 'collapse' : 'expand'}`}
-                                className={`w-full flex items-center justify-center gap-0.5 py-2.5 rounded-xl transition-all outline-none ${parentActive ? 'bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
-                              >
-                                <span className={parentActive ? 'text-emerald-500 dark:text-emerald-400' : ''}>{item.icon}</span>
-                                <ChevronDown size={10} className={`transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`} />
-                              </button>
-                              <div className={`space-y-1 overflow-hidden transition-all duration-300 ease-in-out ${profileOpen ? 'max-h-40 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}>
-                                {item.children.map(child => <NavButton key={child.id} item={child} />)}
-                              </div>
-                            </div>
-                          );
-                        }
-                        return <NavButton key={item.id} item={item as Leaf} settings={group.key === 'Settings'} />;
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+          {matches ? (
+            /* Search results, in menu order */
+            <div className="space-y-1 px-3">
+              <p className="px-3 pt-1 pb-2 text-[11px] text-slate-400 dark:text-slate-500">
+                {matches.length ? 'Press Enter to open the first one.' : 'Nothing in the menu matches that. Try a shorter word.'}
+              </p>
+              {matches.map(item => (
+                <div key={item.id}>
+                  <NavButton item={item} />
+                  <span className="block px-3 pb-1 text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-600">{item.section}</span>
+                </div>
+              ))}
             </div>
           ) : (
-            /* Expanded: collapsible groups */
-            groups.map(group => {
-              const open = openGroups[group.key];
-              const settings = group.key === 'Settings';
-              return (
-                <div key={group.key} className="space-y-1">
-                  {/* Group header */}
-                  <button
-                    onClick={() => toggleGroup(group.key)}
-                    className="w-full flex items-center justify-between px-3 mb-1.5 font-display font-bold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 uppercase tracking-widest text-[11px] transition-colors outline-none"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className={`shrink-0 ${group.gear && !hasApiKeys && !open ? 'text-rose-500 animate-pulse' : 'text-slate-400 dark:text-slate-500'}`}><group.Icon size={22} /></span>
-                      {group.label}
-                    </span>
-                    <ChevronDown size={14} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {/* Group items */}
-                  <div className={`space-y-1 overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}`}>
-
-                    {group.items.map(item => {
-                      if (item.children) {
-                        // Expandable parent (Profile → Stocks / Sector)
-                        const parentActive = isProfileView;
-                        return (
-                          <div key={item.id}>
-                            <button
-                              onClick={() => setProfileOpen(o => !o)}
-                              className={`w-full flex items-center justify-between py-2.5 px-3 rounded-xl font-semibold text-sm transition-all duration-200 outline-none
-                                ${parentActive
-                                  ? 'bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-500/20 shadow-sm'
-                                  : 'text-slate-500 dark:text-slate-400 border border-transparent hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800/50 dark:hover:text-slate-200'}`}
-                            >
-                              <span className="flex items-center gap-3">
-                                <span className={`flex-shrink-0 ${parentActive ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-400'}`}>{item.icon}</span>
-                                {item.label}
-                              </span>
-                              <ChevronDown size={15} className={`transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`} />
-                            </button>
-                            <div className={`overflow-hidden transition-all duration-300 ease-in-out mt-1 space-y-1 ${profileOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
-                              {item.children.map(child => <NavButton key={child.id} item={child} nested />)}
-                            </div>
-                          </div>
-                        );
-                      }
-                      return <NavButton key={item.id} item={item as Leaf} settings={settings} />;
-                    })}
-                  </div>
+            sections.map((section, si) => (
+              <div key={section.key} className={si > 0 ? 'mt-5' : ''}>
+                {isCollapsed
+                  ? si > 0 && <div className="mb-2 mx-5 border-t border-slate-100 dark:border-slate-800/60" />
+                  : <p className="px-6 mb-1.5 font-display font-bold text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">{section.label}</p>}
+                <div className="space-y-0.5 px-3">
+                  {section.items.map(item => <NavButton key={item.id} item={item} />)}
                 </div>
-              );
-            })
+              </div>
+            ))
           )}
-        </div>
+        </nav>
 
         {/* User Profile & Collapse Area */}
         <div className="border-t border-slate-200/60 dark:border-slate-800/60 flex flex-col bg-slate-50/50 dark:bg-[#0f0f0f]/50 shrink-0 transition-all p-3 gap-1">
