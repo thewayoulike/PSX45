@@ -41,9 +41,8 @@ interface SidebarProps {
   onDownloadPending?: () => void;
   onLoadCloud?: () => void;
   hasApiKeys: boolean;
-  /** Shown as a small count next to Holdings / Watchlist. */
+  /** Shown as a small count next to Holdings. */
   holdingsCount?: number;
-  watchlistCount?: number;
 }
 
 interface Leaf { id: AppView; label: string; icon: React.ReactNode; alert?: boolean; count?: number; }
@@ -52,7 +51,7 @@ interface NavSection { key: string; label: string; items: Leaf[]; }
 export const Sidebar: React.FC<SidebarProps> = ({
   currentView, onViewChange, portfolioType = 'PSX',
   isOpen, onClose,
-  isSidebarCollapsed, onToggleCollapse, driveUser, authUser, isOwner, onLogin, onLogout, isCloudSyncing, hasApiKeys, holdingsCount, watchlistCount,
+  isSidebarCollapsed, onToggleCollapse, driveUser, authUser, isOwner, onLogin, onLogout, isCloudSyncing, hasApiKeys, holdingsCount,
   cloudSyncError, lastCloudSave, pendingRevision, pendingQueuedAt, onCloudRetry, onDownloadPending, onLoadCloud
 }) => {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -88,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       { id: 'DASHBOARD', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
       { id: 'HOLDINGS', label: isFundPortfolio ? 'Fund Holdings' : 'Holdings', icon: <FolderOpen size={20} />, count: holdingsCount },
     ];
-    if (!isFundPortfolio) overview.push({ id: 'WATCHLIST', label: 'Watchlist', icon: <Star size={20} />, count: watchlistCount });
+    if (!isFundPortfolio) overview.push({ id: 'WATCHLIST', label: 'Watchlist', icon: <Star size={20} /> });
 
     const markets: Leaf[] = [{ id: 'MARKETS', label: 'Markets', icon: <Globe2 size={20} /> }];
     if (!isFundPortfolio) {
@@ -108,9 +107,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const tools: Leaf[] = [{ id: 'CALCS', label: 'Calculators', icon: <Calculator size={20} /> }];
     if (!isFundPortfolio) {
       tools.push(
-        { id: 'CALCULATOR', label: 'Fair Value Calc', icon: <Calculator size={20} /> },
         { id: 'ALERTS', label: 'Price Alerts', icon: <Bell size={20} /> },
         { id: 'AI_AGENT', label: 'PSX Assistant', icon: <Sparkles size={20} /> },
+        { id: 'CALCULATOR', label: 'Fair Value Calc', icon: <Calculator size={20} /> },
       );
     }
 
@@ -147,7 +146,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ]
       },
     ];
-  }, [isFundPortfolio, isOwner, hasApiKeys, holdingsCount, watchlistCount]);
+  }, [isFundPortfolio, isOwner, hasApiKeys, holdingsCount]);
 
   const isCollapsed = isSidebarCollapsed && !isOpen;
 

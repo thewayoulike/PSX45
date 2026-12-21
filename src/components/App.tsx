@@ -2311,7 +2311,6 @@ const App: React.FC = () => {
              onLoadCloud={() => void handleLoadLatestCloud('load')}
              hasApiKeys={!!userApiKey || !!groqKey || !!deepseekKey}
              holdingsCount={holdings.length}
-             watchlistCount={watchlist.length}
           />
 
           <div className={`app-page-scroll flex-1 min-w-0 flex flex-col relative z-10 ${isChartsView ? 'overflow-hidden min-h-0' : 'overflow-y-auto'}`}>

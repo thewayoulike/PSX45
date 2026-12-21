@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The site files are generated with LF and checked byte for byte by the tests.
+*.xml text eol=lf
+public/llms.txt text eol=lf
+public/robots.txt text eol=lf
