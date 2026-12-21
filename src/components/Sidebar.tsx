@@ -330,10 +330,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClick={() => toggleSection(section.key)}
                       aria-expanded={!shutSections[section.key]}
                       title={shutSections[section.key] ? `Show ${section.label}` : `Hide ${section.label}`}
-                      className="w-full flex items-center justify-between gap-2 px-6 mb-1.5 font-display font-bold text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors outline-none"
+                      className="w-full flex items-center justify-between gap-1.5 px-5 mb-1.5 text-left font-display font-bold text-[10px] uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors outline-none"
                     >
-                      {section.label}
-                      <ChevronDown size={13} className={`transition-transform duration-200 ${shutSections[section.key] ? '-rotate-90' : ''}`} />
+                      {/* One line, trimmed with … if the sidebar is narrow: a wrapped heading looked broken. */}
+                      <span className="truncate">{section.label}</span>
+                      <ChevronDown size={13} className={`shrink-0 transition-transform duration-200 ${shutSections[section.key] ? '-rotate-90' : ''}`} />
                     </button>}
                 <div className={`space-y-0.5 px-3 overflow-hidden transition-all duration-200 ease-in-out ${!isCollapsed && shutSections[section.key] ? 'max-h-0 opacity-0' : 'max-h-[700px] opacity-100'}`}>
                   {section.items.map(item => <NavButton key={item.id} item={item} />)}
