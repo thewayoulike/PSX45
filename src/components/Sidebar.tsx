@@ -5,7 +5,7 @@ import { GoogleAuthButton } from './GoogleAuthButton';
 import { AppView, PortfolioType } from '../types';
 import {
   LayoutDashboard, History, Bell, Calculator,
-  LineChart, Briefcase, Key, X, Search,
+  LineChart, Briefcase, Key, X, Search, ChevronDown,
   ChevronsLeft, ChevronsRight, LogOut, Save, Loader2, RefreshCw,
   FolderOpen, ChartCandlestick, CheckCircle2, Radar, TrendingUp, Sparkles, Star, Layers, GitCompare,
   LayoutGrid, UsersRound, FlaskConical, Beaker, UserRound, MessageSquare, CirclePlay, Globe2, Plug
@@ -47,6 +47,9 @@ interface SidebarProps {
 
 interface Leaf { id: AppView; label: string; icon: React.ReactNode; alert?: boolean; count?: number; }
 interface NavSection { key: string; label: string; items: Leaf[]; }
+
+/** Which menu sections the user folded away. */
+const SHUT_SECTIONS_KEY = 'psx_sidebar_shut_sections';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentView, onViewChange, portfolioType = 'PSX',
@@ -149,6 +152,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [isFundPortfolio, isOwner, hasApiKeys, holdingsCount]);
 
   const isCollapsed = isSidebarCollapsed && !isOpen;
+
+  // Each section can be folded away by clicking its heading. Sections start open;
+  // the ones folded shut are remembered, so the menu looks the same next visit.
+  const [shutSections, setShutSections] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem(SHUT_SECTIONS_KEY) || '{}') || {}; } catch { return {}; }
+  });
+  const sectionOfView = useMemo(() => {
+    const map: Record<string, string> = {};
+    sections.forEach(s => s.items.forEach(i => { map[i.id] = s.key; }));
+    return map;
+  }, [sections]);
+
+  const toggleSection = (key: string) => setShutSections(prev => {
+    const next = { ...prev, [key]: !prev[key] };
+    try { localStorage.setItem(SHUT_SECTIONS_KEY, JSON.stringify(next)); } catch { /* Remembering is a nicety. */ }
+    return next;
+  });
+
+  // Opening a page always shows it, even if its section was folded away.
+  useEffect(() => {
+    const key = sectionOfView[currentView];
+    if (!key) return;
+    setShutSections(prev => {
+      if (!prev[key]) return prev;
+      const next = { ...prev, [key]: false };
+      try { localStorage.setItem(SHUT_SECTIONS_KEY, JSON.stringify(next)); } catch { /* Remembering is a nicety. */ }
+      return next;
+    });
+  }, [currentView, sectionOfView]);
 
   // Menu search: type a few letters instead of scrolling. Ctrl+K (⌘K on a Mac) jumps here.
   const [query, setQuery] = useState('');
@@ -294,8 +326,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={section.key} className={si > 0 ? 'mt-5' : ''}>
                 {isCollapsed
                   ? si > 0 && <div className="mb-2 mx-5 border-t border-slate-100 dark:border-slate-800/60" />
-                  : <p className="px-6 mb-1.5 font-display font-bold text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">{section.label}</p>}
-                <div className="space-y-0.5 px-3">
+                  : <button
+                      onClick={() => toggleSection(section.key)}
+                      aria-expanded={!shutSections[section.key]}
+                      title={shutSections[section.key] ? `Show ${section.label}` : `Hide ${section.label}`}
+                      className="w-full flex items-center justify-between gap-2 px-6 mb-1.5 font-display font-bold text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors outline-none"
+                    >
+                      {section.label}
+                      <ChevronDown size={13} className={`transition-transform duration-200 ${shutSections[section.key] ? '-rotate-90' : ''}`} />
+                    </button>}
+                <div className={`space-y-0.5 px-3 overflow-hidden transition-all duration-200 ease-in-out ${!isCollapsed && shutSections[section.key] ? 'max-h-0 opacity-0' : 'max-h-[700px] opacity-100'}`}>
                   {section.items.map(item => <NavButton key={item.id} item={item} />)}
                 </div>
               </div>
